@@ -64,6 +64,8 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
         database: ctx.dialect,
         maxUploadCapMb: ctx.config.maxUploadMb,
         publicUrl: ctx.config.publicUrl,
+        /** Where each GIF provider's API key comes from: 'env', 'settings' or null. */
+        gifKeys: ctx.settings.gifKeySources(),
       },
     }),
   });
@@ -91,13 +93,25 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
       }
       if (body.ssoOnly && !ctx.config.oidc)
         throw badRequest('Configure OIDC before enabling SSO-only mode');
-      await ctx.settings.update(body);
+      const patch = {
+        ...body,
+        // Empty clears a stored key.
+        giphyApiKey: body.giphyApiKey === undefined ? undefined : body.giphyApiKey || null,
+        tenorApiKey: body.tenorApiKey === undefined ? undefined : body.tenorApiKey || null,
+      };
+      await ctx.settings.update(patch);
+      // Never write API keys to the audit log; record only that they changed.
+      const { giphyApiKey, tenorApiKey, ...rest } = patch;
       await audit(ctx, {
         actorId: user.id,
         action: 'settings.updated',
         targetType: 'org',
         ip,
-        metadata: body,
+        metadata: {
+          ...rest,
+          ...(giphyApiKey !== undefined ? { giphyApiKey: giphyApiKey ? 'set' : 'removed' } : {}),
+          ...(tenorApiKey !== undefined ? { tenorApiKey: tenorApiKey ? 'set' : 'removed' } : {}),
+        },
       });
       ctx.hub.broadcast('settings.updated', {});
       return ctx.settings.public();
@@ -353,7 +367,14 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
       await ctx.db.transaction().execute(async (trx) => {
         await trx
           .updateTable('messages')
-          .set({ body: '', deleted_at: nowIso(), poll: null, previews: null, forwarded_from: null })
+          .set({
+            body: '',
+            deleted_at: nowIso(),
+            poll: null,
+            previews: null,
+            forwarded_from: null,
+            gif: null,
+          })
           .where('user_id', '=', target.id)
           .execute();
         for (const t of [

@@ -144,6 +144,13 @@ The server checks its configuration at startup and exits with a clear message if
 | `OCPC_MAX_IMPORT_MB` | `2048`                                    | Maximum size of a migration archive uploaded in **Admin → Migrate** (at most 4096). Larger archives can be imported with `ocpc import`.       |
 | `OCPC_TRUST_PROXY`   | `false`                                   | Set `true` when behind Caddy/nginx/a load balancer so the real client IPs are logged and rate-limited                                         |
 
+### GIFs
+
+| Variable             | Default | Description                                                                                                                             |
+| -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `OCPC_GIPHY_API_KEY` | —       | GIPHY API key for GIF search. Takes precedence over a key entered in **Admin → GIFs**. See [GIFs and reactions](gifs-and-reactions.md). |
+| `OCPC_TENOR_API_KEY` | —       | Tenor API key for GIF search, likewise.                                                                                                 |
+
 ### File storage (S3-compatible)
 
 If `S3_BUCKET` is unset, files are stored on local disk in `$OCPC_DATA_DIR/files`.

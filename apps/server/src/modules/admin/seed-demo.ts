@@ -589,6 +589,7 @@ export async function seedDemo(ctx: Ctx, opts: { force?: boolean; password?: str
       archived_at: null,
       created_at: new Date(at(10 * D)).toISOString(),
       last_message_at: null,
+      reactions: null,
     };
     await ctx.db.insertInto('channels').values(ch).execute();
     await addMembers(ctx, ch, ids2, ids.demo!, { silent: true });

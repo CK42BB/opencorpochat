@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useMemo, useState } from 'react';
-import { EMOJI, QUICK_REACTIONS } from '@ocpc/shared';
+import { Fragment, useMemo, useState } from 'react';
+import { EMOJI, type CustomEmoji } from '@ocpc/shared';
 import { useStore } from '../lib/store';
+import { useQuickReactions } from '../lib/reactions';
 import { t } from '../lib/i18n';
 import { Popover } from './ui';
 
@@ -34,17 +35,40 @@ const ALL = (() => {
   return out;
 })();
 
+const NAME_OF = (() => {
+  const m = new Map<string, string>();
+  for (const [name, char] of Object.entries(EMOJI)) if (!m.has(char)) m.set(char, name);
+  return m;
+})();
+
+/** Group custom emoji by pack, unpacked ones first. */
+function byPack(list: CustomEmoji[]) {
+  const groups = new Map<string, CustomEmoji[]>();
+  for (const e of list) groups.set(e.pack ?? '', [...(groups.get(e.pack ?? '') ?? []), e]);
+  return [...groups.entries()].sort(([a], [b]) =>
+    a === '' ? -1 : b === '' ? 1 : a.localeCompare(b),
+  );
+}
+
 export function EmojiPicker({
   anchor,
   onPick,
   onClose,
+  quick: quickProp,
+  allowed,
 }: {
   anchor: HTMLElement | null;
   onPick: (emoji: string) => void;
   onClose: () => void;
+  /** Quick reactions to show first (defaults to the person's set). */
+  quick?: string[];
+  /** When set, only these emoji can be picked (a channel's reaction set). */
+  allowed?: string[];
 }) {
   const [q, setQ] = useState('');
   const custom = useStore((s) => s.emoji);
+  const defaultQuick = useQuickReactions();
+  const quick = quickProp ?? defaultQuick;
   const query = q.trim().toLowerCase().replace(/:/g, '');
   const results = useMemo(() => {
     if (!query) return null;
@@ -61,6 +85,18 @@ export function EmojiPicker({
     onPick(e);
     onClose();
   };
+  if (allowed)
+    return (
+      <RestrictedPicker
+        anchor={anchor}
+        onClose={onClose}
+        allowed={allowed}
+        query={query}
+        q={q}
+        setQ={setQ}
+        pick={pick}
+      />
+    );
   const recent = recentEmoji();
   return (
     <Popover anchor={anchor} onClose={onClose} placement="top-end">
@@ -93,7 +129,7 @@ export function EmojiPicker({
           ) : (
             <>
               <div className="emoji-cat">{t('Frequently used')}</div>
-              {[...new Set([...recent, ...QUICK_REACTIONS])].slice(0, 16).map((e) => {
+              {[...new Set([...quick, ...recent])].slice(0, 16).map((e) => {
                 const c = e.startsWith(':') ? custom.find((x) => `:${x.name}:` === e) : null;
                 if (e.startsWith(':') && !c) return null;
                 return (
@@ -102,11 +138,15 @@ export function EmojiPicker({
                   </button>
                 );
               })}
-              {custom.length > 0 && <div className="emoji-cat">{t('Custom')}</div>}
-              {custom.map((e) => (
-                <button key={e.name} title={`:${e.name}:`} onClick={() => pick(`:${e.name}:`)}>
-                  <img src={e.url} alt={`:${e.name}:`} />
-                </button>
+              {byPack(custom).map(([pack, list]) => (
+                <Fragment key={`pack:${pack}`}>
+                  <div className="emoji-cat">{pack || t('Custom')}</div>
+                  {list.map((e) => (
+                    <button key={e.name} title={`:${e.name}:`} onClick={() => pick(`:${e.name}:`)}>
+                      <img src={e.url} alt={`:${e.name}:`} loading="lazy" />
+                    </button>
+                  ))}
+                </Fragment>
               ))}
               <div className="emoji-cat">{t('All')}</div>
               {ALL.map((e) => (
@@ -116,6 +156,57 @@ export function EmojiPicker({
               ))}
             </>
           )}
+        </div>
+      </div>
+    </Popover>
+  );
+}
+
+/** A picker limited to a channel's reaction set. */
+function RestrictedPicker({
+  anchor,
+  onClose,
+  allowed,
+  query,
+  q,
+  setQ,
+  pick,
+}: {
+  anchor: HTMLElement | null;
+  onClose: () => void;
+  allowed: string[];
+  query: string;
+  q: string;
+  setQ: (v: string) => void;
+  pick: (e: string) => void;
+}) {
+  const shown = allowed.filter(
+    (e) =>
+      !query ||
+      e.includes(query) ||
+      (NAME_OF.get(e) ?? '').includes(query) ||
+      e.replace(/:/g, '').includes(query),
+  );
+  return (
+    <Popover anchor={anchor} onClose={onClose} placement="top-end">
+      <div className="emoji-picker">
+        {allowed.length > 16 && (
+          <input
+            className="input"
+            placeholder={t('Search emoji')}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            autoFocus
+            aria-label={t('Search emoji')}
+          />
+        )}
+        <div className="emoji-grid" role="listbox">
+          <div className="emoji-cat">{t('Reactions in this channel')}</div>
+          {shown.map((e) => (
+            <button key={e} title={e} onClick={() => pick(e)}>
+              <EmojiGlyph value={e} />
+            </button>
+          ))}
         </div>
       </div>
     </Popover>

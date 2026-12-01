@@ -33,6 +33,7 @@ import { integrationRoutes, runOutgoingWebhooks } from './modules/integrations/r
 import { slashRoutes } from './modules/integrations/slash.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { migrationRoutes } from './modules/migration/routes.js';
+import { gifRoutes } from './modules/gifs/routes.js';
 import { directoryRoutes } from './modules/admin/directory.js';
 import { schedulingRoutes } from './modules/scheduling/routes.js';
 import { startScheduler } from './jobs/scheduler.js';
@@ -70,7 +71,10 @@ export async function buildApp(
 
   const handle = await openDatabase(config);
   await migrate(handle);
-  const settings = new SettingsStore(handle.db, config.maxUploadMb);
+  const settings = new SettingsStore(handle.db, config.maxUploadMb, {
+    giphy: config.gifs.giphyKey,
+    tenor: config.gifs.tenorKey,
+  });
   await settings.load();
 
   const ctx: Ctx = {
@@ -182,6 +186,7 @@ export async function buildApp(
       slashRoutes(api, ctx);
       adminRoutes(api, ctx);
       migrationRoutes(api, ctx);
+      gifRoutes(api, ctx);
       directoryRoutes(api, ctx);
       schedulingRoutes(api, ctx);
       gatewayRoutes(api, ctx);

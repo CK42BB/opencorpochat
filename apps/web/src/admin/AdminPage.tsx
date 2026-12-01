@@ -6,6 +6,7 @@ import {
   BarChart3,
   Download,
   Hash,
+  ImagePlay,
   ListChecks,
   Mail,
   Menu as MenuIcon,
@@ -25,6 +26,7 @@ import { Channels } from './Channels';
 import { OrgSettings } from './OrgSettings';
 import { Groups } from './Groups';
 import { Emoji } from './Emoji';
+import { Gifs } from './Gifs';
 import { Audit } from './Audit';
 import { Export } from './Export';
 import { Migrate } from './Migrate';
@@ -37,7 +39,8 @@ const SECTIONS = [
   { path: 'channels', label: 'Channels', icon: Hash, el: <Channels /> },
   { path: 'settings', label: 'Settings', icon: Settings, el: <OrgSettings /> },
   { path: 'groups', label: 'User groups', icon: UsersRound, el: <Groups /> },
-  { path: 'emoji', label: 'Custom emoji', icon: Smile, el: <Emoji /> },
+  { path: 'emoji', label: 'Emoji & reactions', icon: Smile, el: <Emoji /> },
+  { path: 'gifs', label: 'GIFs', icon: ImagePlay, el: <Gifs /> },
   { path: 'audit', label: 'Audit log', icon: ListChecks, el: <Audit /> },
   { path: 'migrate', label: 'Migrate', icon: ArrowRightLeft, el: <Migrate /> },
   { path: 'export', label: 'Export & backups', icon: Download, el: <Export /> },

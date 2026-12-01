@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Archive, Bell, File as FileIcon, LogOut, Star, UserPlus, X } from 'lucide-react';
 import {
   canManageChannel,
+  DEFAULT_QUICK_REACTIONS,
   type FileInfo,
   type Message as Msg,
   type MyChannel,
@@ -19,6 +20,7 @@ import { Avatar, confirmDialog, EmptyState, Spinner } from './ui';
 import { Message } from './Message';
 import { AddMembersModal } from './modals';
 import { UserCard } from './UserCard';
+import { ReactionSetEditor } from './ReactionSetEditor';
 
 export type DetailsTab = 'about' | 'members' | 'pins' | 'files' | 'settings';
 
@@ -348,6 +350,71 @@ function Files({ channel }: { channel: MyChannel }) {
   );
 }
 
+/** Which reactions people can use in a channel. */
+function ReactionRules({ channel }: { channel: MyChannel }) {
+  const org = useStore((s) => s.settings?.quickReactions ?? DEFAULT_QUICK_REACTIONS);
+  const policy = channel.reactions ?? { mode: 'all', emoji: [] };
+  const [draft, setDraft] = useState<string[]>(policy.emoji.length ? policy.emoji : org);
+  const [busy, setBusy] = useState(false);
+  const save = async (next: { mode: 'all' | 'set' | 'none'; emoji?: string[] }) => {
+    setBusy(true);
+    try {
+      await api.patch(`/channels/${channel.id}`, {
+        reactions: { mode: next.mode, emoji: next.emoji ?? [] },
+      });
+      toast(t('Saved'), 'success');
+    } catch (err) {
+      toastError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const dirty = JSON.stringify(draft) !== JSON.stringify(policy.emoji);
+  return (
+    <div className="panel-section">
+      <h4>{t('Reactions')}</h4>
+      {(
+        [
+          ['all', t('Any emoji')],
+          ['set', t('Only a chosen set')],
+          ['none', t('Off')],
+        ] as const
+      ).map(([mode, label]) => (
+        <label key={mode} className="checkbox">
+          <input
+            type="radio"
+            name={`reactions-${channel.id}`}
+            checked={policy.mode === mode}
+            disabled={busy}
+            onChange={() => save({ mode, emoji: mode === 'set' ? draft : [] })}
+          />
+          {label}
+        </label>
+      ))}
+      {policy.mode === 'set' && (
+        <>
+          <ReactionSetEditor
+            value={draft}
+            onChange={setDraft}
+            max={50}
+            label={t('Reactions allowed in #{name}', { name: channel.name })}
+          />
+          <button
+            className="btn btn-primary btn-sm"
+            disabled={!dirty || busy || draft.length === 0}
+            onClick={() => save({ mode: 'set', emoji: draft })}
+          >
+            {t('Save reactions')}
+          </button>
+        </>
+      )}
+      <p className="faint small" style={{ margin: 0 }}>
+        {t('Existing reactions stay visible. People can always remove their own.')}
+      </p>
+    </div>
+  );
+}
+
 function Settings({ channel, onClose }: { channel: MyChannel; onClose: () => void }) {
   const me = useStore((s) => s.me)!;
   const navigate = useNavigate();
@@ -497,6 +564,7 @@ function Settings({ channel, onClose }: { channel: MyChannel; onClose: () => voi
           </button>
         </div>
       )}
+      {manage && !isDm(channel) && <ReactionRules channel={channel} />}
       <div className="panel-section">
         <button
           className="btn btn-danger"

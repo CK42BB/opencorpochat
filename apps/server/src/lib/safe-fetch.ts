@@ -62,7 +62,15 @@ export interface SafeResponse {
 
 export async function safeFetch(
   url: string,
-  opts: { maxBytes?: number; timeoutMs?: number; maxRedirects?: number; accept?: string } = {},
+  opts: {
+    maxBytes?: number;
+    timeoutMs?: number;
+    maxRedirects?: number;
+    accept?: string;
+    /** Reject bodies over maxBytes instead of returning them truncated. */
+    rejectTooLarge?: boolean;
+    userAgent?: string;
+  } = {},
 ): Promise<SafeResponse> {
   const maxBytes = opts.maxBytes ?? 512 * 1024;
   const timeoutMs = opts.timeoutMs ?? 5000;
@@ -84,7 +92,7 @@ export async function safeFetch(
           lookup: safeLookup,
           timeout: timeoutMs,
           headers: {
-            'user-agent': 'OpenCorpoChat-LinkPreview/1.0',
+            'user-agent': opts.userAgent ?? 'OpenCorpoChat-LinkPreview/1.0',
             accept: opts.accept ?? 'text/html,*/*;q=0.5',
           },
         },
@@ -100,6 +108,7 @@ export async function safeFetch(
             size += c.length;
             if (size > maxBytes) {
               r.destroy();
+              if (opts.rejectTooLarge) return reject(new Error('Response too large'));
               resolve({
                 status,
                 url: current.toString(),

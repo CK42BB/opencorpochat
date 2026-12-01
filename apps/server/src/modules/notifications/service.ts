@@ -149,7 +149,7 @@ export async function notifyForMessage(ctx: Ctx, messageId: string) {
   const authorName = msg.as_name ?? author?.display_name ?? 'Someone';
   const isDm = channel.kind === 'dm' || channel.kind === 'group_dm';
   const where = isDm ? 'you' : `#${channel.name}`;
-  const text = snippet(msg.body) || (msg.poll ? '📊 Poll' : '📎 Attachment');
+  const text = snippet(msg.body) || (msg.poll ? '📊 Poll' : msg.gif ? '🎞️ GIF' : '📎 Attachment');
   const url = `/c/${channel.id}${msg.thread_root_id ? `?thread=${msg.thread_root_id}` : ''}#${msg.id}`;
 
   const members = await ctx.db

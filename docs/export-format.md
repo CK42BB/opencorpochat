@@ -17,7 +17,7 @@ An organization export comes from **Admin → Export**, `GET /api/v1/admin/expor
 Notes:
 
 - IDs are [ULIDs](https://github.com/ulid/spec): lexicographically sortable and timestamp-prefixed. Timestamps are ISO-8601 UTC.
-- Record order is: `meta`, `org`, `user`, `channel`, `channel_member`, `user_group`, `user_group_member`, `custom_emoji`, `message` (in ID order), `reaction`, `pin`, `file`.
+- Record order is: `meta`, `org`, `user`, `channel`, `channel_member`, `user_group`, `user_group_member`, `custom_emoji`, `gif` (the organization's GIF library), `message` (in ID order), `reaction`, `pin`, `file`.
 - **Secrets are never exported.** That includes password hashes, 2FA secrets, API token hashes and webhook secrets.
 - File contents are not inside the NDJSON. They live in your storage backend under `storage_key`: the `files/` folder of the data directory, or your S3 bucket. `ocpc backup` copies them for local storage.
 - A per-person export (data-subject access request), from **Admin → Users → Export data**, uses the same format with `scope: "user"`. It contains that person's profile, messages, reactions and uploaded file metadata.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Request-body schemas. The server validates with these; clients may use them for forms.
 import { z } from 'zod';
+import { MAX_QUICK_REACTIONS } from './reactions.js';
 
 // The escaped '-' keeps this valid as an HTML pattern attribute (compiled with the `v` flag).
 // eslint-disable-next-line no-useless-escape
@@ -22,6 +23,16 @@ export const channelName = z
   .transform((s) => s.replace(/\s+/g, '-'))
   .pipe(z.string().regex(CHANNEL_NAME_RE, 'Channel names: lowercase letters, numbers, - and _'));
 export const id = z.string().min(1).max(64);
+export const emojiValue = z.string().trim().min(1).max(64);
+export const quickReactionList = z.array(emojiValue).min(1).max(MAX_QUICK_REACTIONS);
+export const ReactionPolicyInput = z.object({
+  mode: z.enum(['all', 'set', 'none']),
+  emoji: z.array(emojiValue).max(50).default([]),
+});
+export const GifRef = z.object({
+  source: z.enum(['giphy', 'tenor', 'library']),
+  id: z.string().trim().min(1).max(120),
+});
 export const messageBody = z.string().max(40_000);
 
 export const SetupInput = z.object({
@@ -100,6 +111,8 @@ export const PreferencesInput = z
         }),
       )
       .max(30),
+    quickReactions: quickReactionList.nullable(),
+    autoplayGifs: z.boolean(),
   })
   .partial();
 
@@ -120,6 +133,7 @@ export const UpdateChannelInput = z
     isReadonly: z.boolean(),
     isDefault: z.boolean(),
     kind: z.enum(['public', 'private']),
+    reactions: ReactionPolicyInput,
   })
   .partial();
 
@@ -151,11 +165,12 @@ export const PostMessageInput = z.object({
   fileIds: z.array(id).max(20).optional(),
   clientId: z.string().max(64).optional(),
   poll: PollInput.optional(),
+  gif: GifRef.optional(),
 });
 
 export const EditMessageInput = z.object({ body: messageBody.min(1) });
 
-export const ReactionInput = z.object({ emoji: z.string().min(1).max(64) });
+export const ReactionInput = z.object({ emoji: emojiValue });
 
 export const ForwardMessageInput = z.object({ channelId: id, comment: messageBody.default('') });
 
@@ -213,6 +228,14 @@ export const OrgSettingsInput = z
     allowedMimePrefixes: z.array(z.string().max(100)).max(100),
     defaultChannelIds: z.array(id).max(50),
     messageEditWindowMinutes: z.number().int().min(1).max(525600).nullable(),
+    quickReactions: quickReactionList,
+    gifProvider: z.enum(['off', 'giphy', 'tenor']),
+    gifRating: z.enum(['g', 'pg', 'pg-13', 'r']),
+    gifLibrary: z.boolean(),
+    gifProxy: z.boolean(),
+    /** Write-only. An empty string or null removes the stored key. */
+    giphyApiKey: z.string().trim().max(200).nullable(),
+    tenorApiKey: z.string().trim().max(200).nullable(),
   })
   .partial();
 
@@ -223,9 +246,33 @@ export const UserGroupInput = z.object({
   memberIds: z.array(id).max(500).default([]),
 });
 
+export const emojiPackName = z.string().trim().max(40).default('');
+
 export const CustomEmojiInput = z.object({
   name: z.string().trim().toLowerCase().regex(EMOJI_NAME_RE),
   fileId: id,
+  pack: emojiPackName,
+});
+
+export const EmojiPackImportInput = z.object({
+  /** An uploaded ZIP of PNG, GIF, WebP or JPEG images; file names become emoji names. */
+  fileId: id,
+  pack: emojiPackName,
+  /** Replace existing emoji with the same name (otherwise they are skipped). */
+  overwrite: z.boolean().default(false),
+});
+
+export const GifLibraryInput = z.object({
+  fileId: id,
+  title: z.string().trim().max(120).default(''),
+  tags: z.array(z.string().trim().toLowerCase().min(1).max(40)).max(20).default([]),
+});
+
+export const GifSearchQuery = z.object({
+  q: z.string().trim().max(100).default(''),
+  source: z.enum(['giphy', 'tenor', 'library']).optional(),
+  pos: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(24),
 });
 
 export const API_SCOPES = ['read', 'write', 'admin'] as const;
@@ -306,3 +353,5 @@ export type CreateSlashCommandInput = z.input<typeof CreateSlashCommandInput>;
 export type CreateTokenInput = z.input<typeof CreateTokenInput>;
 export type UserGroupInput = z.input<typeof UserGroupInput>;
 export type PollInput = z.input<typeof PollInput>;
+export type ReactionPolicyInput = z.input<typeof ReactionPolicyInput>;
+export type GifRef = z.infer<typeof GifRef>;

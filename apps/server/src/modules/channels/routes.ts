@@ -16,7 +16,7 @@ import {
   type Channel,
 } from '@ocpc/shared';
 import type { Ctx } from '../../context.js';
-import { conflict, forbidden, notFound } from '../../lib/errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { route } from '../../lib/route.js';
 import { nowIso } from '../../lib/time.js';
 import { audit } from '../admin/audit.js';
@@ -177,6 +177,8 @@ export function channelRoutes(app: FastifyInstance, ctx: Ctx) {
       if ((body.isDefault !== undefined || body.isReadonly !== undefined) && !isAdmin(actor))
         throw forbidden('Admins only');
       if (channel.kind === 'dm' || channel.kind === 'group_dm') throw forbidden();
+      if (body.reactions?.mode === 'set' && body.reactions.emoji.length === 0)
+        throw badRequest('Choose at least one reaction, or turn reactions off');
       if (body.name && body.name !== channel.name) {
         const taken = await ctx.db
           .selectFrom('channels')
@@ -195,6 +197,15 @@ export function channelRoutes(app: FastifyInstance, ctx: Ctx) {
           is_readonly: body.isReadonly === undefined ? undefined : body.isReadonly ? 1 : 0,
           is_default: body.isDefault === undefined ? undefined : body.isDefault ? 1 : 0,
           kind: body.kind,
+          reactions:
+            body.reactions === undefined
+              ? undefined
+              : body.reactions.mode === 'all'
+                ? null
+                : JSON.stringify({
+                    mode: body.reactions.mode,
+                    emoji: [...new Set(body.reactions.emoji)],
+                  }),
         })
         .where('id', '=', channel.id)
         .execute();

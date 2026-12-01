@@ -14,6 +14,8 @@ import type { ChannelsTable, FilesTable, MessagesTable } from '../../db/schema.j
 import { badRequest, notFound } from '../../lib/errors.js';
 import { ulid } from '../../lib/ids.js';
 import { nowIso } from '../../lib/time.js';
+import type { StoredGif } from '../gifs/providers.js';
+import { messageGif } from '../gifs/service.js';
 
 export function fileUrl(f: Pick<FilesTable, 'id' | 'name'>) {
   return `/api/v1/files/${f.id}/${encodeURIComponent(f.name)}`;
@@ -146,6 +148,7 @@ export async function hydrate(
       saved: savedSet.has(r.id),
       previews: deleted ? [] : json<LinkPreview[]>(r.previews, []),
       poll,
+      gif: deleted ? null : messageGif(ctx, r.gif),
       forwardedFrom: deleted ? null : json(r.forwarded_from, null),
     };
   });
@@ -187,6 +190,7 @@ export interface CreateMessageInput {
   alsoInChannel?: boolean;
   fileIds?: string[];
   poll?: { question: string; options: string[]; multiple: boolean; anonymous: boolean };
+  gif?: StoredGif;
   forwardedFrom?: { messageId: string; channelId: string; userId: string | null } | null;
   skipNotify?: boolean;
   createdAt?: string;
@@ -197,7 +201,7 @@ export async function createMessage(ctx: Ctx, input: CreateMessageInput): Promis
   const kind = input.kind ?? 'user';
   const body = kind === 'system' ? input.body : replaceShortcodes(input.body);
   const fileIds = input.fileIds ?? [];
-  if (!body.trim() && fileIds.length === 0 && !input.poll && !input.forwardedFrom) {
+  if (!body.trim() && fileIds.length === 0 && !input.poll && !input.gif && !input.forwardedFrom) {
     throw badRequest('Message is empty');
   }
   let root: MessagesTable | undefined;
@@ -229,6 +233,7 @@ export async function createMessage(ctx: Ctx, input: CreateMessageInput): Promis
       : null,
     previews: null,
     forwarded_from: input.forwardedFrom ? JSON.stringify(input.forwardedFrom) : null,
+    gif: input.gif ? JSON.stringify(input.gif) : null,
     edited_at: null,
     deleted_at: null,
     created_at: now,
@@ -406,7 +411,14 @@ export async function deleteMessage(ctx: Ctx, row: MessagesTable) {
   await ctx.db.transaction().execute(async (trx) => {
     await trx
       .updateTable('messages')
-      .set({ deleted_at: nowIso(), body: '', poll: null, previews: null, forwarded_from: null })
+      .set({
+        deleted_at: nowIso(),
+        body: '',
+        poll: null,
+        previews: null,
+        forwarded_from: null,
+        gif: null,
+      })
       .where('id', '=', row.id)
       .execute();
     await trx.deleteFrom('reactions').where('message_id', '=', row.id).execute();

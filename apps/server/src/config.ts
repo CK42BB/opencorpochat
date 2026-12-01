@@ -37,6 +37,10 @@ const EnvSchema = z.object({
   OCPC_MAX_UPLOAD_MB: z.coerce.number().int().positive().default(100),
   OCPC_MAX_IMPORT_MB: z.coerce.number().int().positive().max(4096).default(2048),
   OCPC_TRUST_PROXY: bool,
+  OCPC_GIPHY_API_KEY: opt,
+  OCPC_TENOR_API_KEY: opt,
+  OCPC_GIPHY_API_URL: z.string().url().default('https://api.giphy.com'),
+  OCPC_TENOR_API_URL: z.string().url().default('https://tenor.googleapis.com'),
   OCPC_WEB_DIR: opt,
   OCPC_WEB_DIST: opt,
 
@@ -93,6 +97,8 @@ export interface Config {
   maxUploadMb: number;
   /** Largest migration archive accepted through the admin console. */
   maxImportMb: number;
+  /** GIF search providers. Keys here take precedence over keys set in the admin console. */
+  gifs: { giphyKey?: string; tenorKey?: string; giphyApiUrl: string; tenorApiUrl: string };
   trustProxy: boolean;
   webDir: string | null;
   s3: null | {
@@ -209,6 +215,12 @@ export function loadConfig(
     logLevel: env.OCPC_LOG_LEVEL,
     maxUploadMb: env.OCPC_MAX_UPLOAD_MB,
     maxImportMb: env.OCPC_MAX_IMPORT_MB,
+    gifs: {
+      giphyKey: env.OCPC_GIPHY_API_KEY,
+      tenorKey: env.OCPC_TENOR_API_KEY,
+      giphyApiUrl: env.OCPC_GIPHY_API_URL.replace(/\/+$/, ''),
+      tenorApiUrl: env.OCPC_TENOR_API_URL.replace(/\/+$/, ''),
+    },
     trustProxy: env.OCPC_TRUST_PROXY,
     webDir,
     s3: env.S3_BUCKET

@@ -24,7 +24,7 @@ This page covers the five features teams rely on most, then lists every feature 
 
 - **Conversations:** public channels, private channels, direct messages and group DMs (up to 9 people). Announcement channels let only admins post, while everyone can still reply in threads.
 - **Threads** keep side discussions out of the main channel. "Also send to channel" shares an important reply with everyone.
-- **Rich messages:** Markdown, syntax-highlighted code blocks, @mentions (including `@here`, `@channel` and user groups such as `@design`), #channel links, emoji shortcodes, custom emoji, reactions, edits, deletes, pins, saved items, polls, forwarding, and link previews fetched by the server.
+- **Rich messages:** Markdown, syntax-highlighted code blocks, @mentions (including `@here`, `@channel` and user groups such as `@design`), #channel links, emoji shortcodes, custom emoji and emoji packs, reactions with quick-reaction sets and per-channel rules, GIFs (GIPHY or Tenor through a privacy proxy, or your own GIF library), edits, deletes, pins, saved items, polls, forwarding, and link previews fetched by the server. See [GIFs, reactions and emoji packs](gifs-and-reactions.md).
 - **Getting work done:** scheduled messages, reminders, per-conversation drafts, typing indicators, unread markers, "mark unread", and a Threads view showing every conversation you follow.
 
 ![Channel view](images/screenshots/messaging.png)
@@ -40,6 +40,8 @@ This page covers the five features teams rely on most, then lists every feature 
 | REST endpoints (list, post, react, pin, save, poll, forward, threads) | `apps/server/src/modules/messages/routes.ts`                                   |
 | Unread and mention counts, membership                                 | `apps/server/src/modules/channels/service.ts`                                  |
 | Mention, emoji and search parsing shared by client and server         | `packages/shared/src/{mentions,emoji,search}.ts`                               |
+| Quick-reaction presets and channel reaction rules                     | `packages/shared/src/reactions.ts`                                             |
+| GIF search, library and media proxy                                   | `apps/server/src/modules/gifs/`, `apps/web/src/components/GifPicker.tsx`       |
 | Live updates                                                          | `apps/server/src/realtime/hub.ts` → `apps/web/src/lib/store.ts` (`applyEvent`) |
 | Message rendering (sanitized Markdown)                                | `apps/web/src/lib/markdown.ts`, `apps/web/src/components/Message.tsx`          |
 | Composer (autocomplete, uploads, slash commands, drafts)              | `apps/web/src/components/Composer.tsx`                                         |
@@ -147,7 +149,7 @@ This page covers the five features teams rely on most, then lists every feature 
 - **Admin console**
   - Usage statistics, computed locally.
   - People and roles (owner, admin, member, guest), invites, all channels, and org settings.
-  - User groups, custom emoji, and a full audit log.
+  - User groups, custom emoji and emoji packs, GIF settings, and a full audit log.
 - **Compliance**
   - Retention policies, org-wide or per channel.
   - Per-person data export and erasure for data-subject requests.
@@ -222,7 +224,9 @@ This page covers the five features teams rely on most, then lists every feature 
 | Realtime delivery with optimistic sending and retry                           | ✅     |
 | Markdown and syntax-highlighted code                                          | ✅     |
 | Threads, "also send to channel", follow / unfollow                            | ✅     |
-| Reactions, custom emoji                                                       | ✅     |
+| Reactions, custom emoji, emoji packs (import/export)                          | ✅     |
+| Quick-reaction sets (org and personal), per-channel reaction rules            | ✅     |
+| GIFs: GIPHY or Tenor (server-side, privacy proxy) and an org GIF library      | ✅     |
 | @user, @here, @channel, @group mentions; #channel links                       | ✅     |
 | Edit (optional edit window) and delete                                        | ✅     |
 | Pins, saved items                                                             | ✅     |
@@ -289,7 +293,7 @@ This page covers the five features teams rely on most, then lists every feature 
 
 | Feature                                                                       | Status |
 | ----------------------------------------------------------------------------- | ------ |
-| Admin console (people, invites, channels, settings, groups, emoji)            | ✅     |
+| Admin console (people, invites, channels, settings, groups, emoji, GIFs)      | ✅     |
 | Audit log                                                                     | ✅     |
 | Retention policies (org-wide; per channel in the data model)                  | ✅     |
 | Organization export (NDJSON); per-person export and erasure                   | ✅     |

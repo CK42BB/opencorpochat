@@ -112,6 +112,9 @@ Priority key: **P0** = v1.0 launch blocker, **P1** = v1.x, **P2** = later / comm
 | M-2  | Markdown subset: bold, italic, strike, inline code, code blocks with syntax highlighting, quotes, lists, links | P0  |
 | M-3  | Threads (replies in side panel; optional "also send to channel")                                               | P0  |
 | M-4  | Emoji reactions (native Unicode + custom emoji)                                                                | P0  |
+| M-4a | Quick-reaction sets (org default from presets or custom, personal override) and per-channel reaction rules     | P1  |
+| M-4b | GIFs: provider search (GIPHY/Tenor) via server-side requests and a privacy proxy; self-hosted org GIF library  | P1  |
+| M-4c | Emoji packs: import a ZIP of images as a named pack, export, remove                                            | P2  |
 | M-5  | @user, @channel, @here, @group mentions with autocomplete                                                      | P0  |
 | M-6  | #channel links with autocomplete                                                                               | P0  |
 | M-7  | Edit (shows "edited") and delete (shows tombstone in threads) own messages; admins can delete any              | P0  |
@@ -313,7 +316,8 @@ saved_items(user_id, message_id, created_at)
 thread_follows(message_id, user_id, last_read_reply_id)
 files(id, uploader_id, channel_id, message_id, name, mime, size, storage_key, width, height,
       thumb_key, created_at)
-custom_emoji(name, file_id, created_by)
+custom_emoji(name, file_id, created_by, pack)
+gif_library(id, file_id, title, tags, created_by, created_at)
 user_groups(id, handle, name) / user_group_members(group_id, user_id)
 webhooks(id, kind[incoming|outgoing], channel_id, token_hash, url, trigger_words, created_by)
 api_tokens(id, user_id, name, token_hash, scopes, last_used_at, expires_at)

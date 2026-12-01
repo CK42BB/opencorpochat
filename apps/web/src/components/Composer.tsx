@@ -7,6 +7,7 @@ import {
   Bold,
   Clock,
   Code,
+  ImagePlay,
   Italic,
   Link2,
   Paperclip,
@@ -30,6 +31,7 @@ import { t } from '../lib/i18n';
 import { formatBytes } from '../lib/format';
 import { Avatar, Menu, Popover } from './ui';
 import { EmojiPicker } from './EmojiPicker';
+import { GifPicker, useGifSources } from './GifPicker';
 import { DateTimeModal, PollModal } from './modals';
 
 interface Upload {
@@ -104,6 +106,8 @@ export function Composer({
     title: string;
   } | null>(null);
   const [emojiAnchor, setEmojiAnchor] = useState<HTMLElement | null>(null);
+  const [gifAnchor, setGifAnchor] = useState<HTMLElement | null>(null);
+  const gifSources = useGifSources();
   const [plusAnchor, setPlusAnchor] = useState<HTMLElement | null>(null);
   const [modal, setModal] = useState<'poll' | 'schedule' | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -386,6 +390,7 @@ export function Composer({
       saved: false,
       previews: [],
       poll: null,
+      gif: null,
       forwardedFrom: null,
     };
     addPending(pending);
@@ -697,6 +702,16 @@ export function Composer({
           >
             <Smile size={16} />
           </button>
+          {gifSources.length > 0 && (
+            <button
+              className="icon-btn"
+              onClick={(e) => setGifAnchor(e.currentTarget)}
+              aria-label={t('GIF')}
+              title={t('GIF')}
+            >
+              <ImagePlay size={16} />
+            </button>
+          )}
           <span className="spacer" />
           {threadRootId && (
             <label
@@ -730,6 +745,22 @@ export function Composer({
           anchor={emojiAnchor}
           onClose={() => setEmojiAnchor(null)}
           onPick={(e) => insertAtCaret(e.startsWith(':') ? `${e} ` : e)}
+        />
+      )}
+      {gifAnchor && (
+        <GifPicker
+          anchor={gifAnchor}
+          onClose={() => setGifAnchor(null)}
+          onPick={(gif) =>
+            api
+              .post(`/channels/${channel.id}/messages`, {
+                body: '',
+                threadRootId,
+                alsoInChannel: !!threadRootId && alsoInChannel,
+                gif: { source: gif.source, id: gif.id },
+              })
+              .catch(toastError)
+          }
         />
       )}
       {plusAnchor && (

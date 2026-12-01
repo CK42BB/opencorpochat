@@ -64,6 +64,12 @@ Hover over a message to see quick reactions, the emoji picker, **Reply in thread
 
 Press **↑** in an empty composer to edit your last message.
 
+Your quick reactions (shown first, and the first three on hover) follow your organization's set unless you choose your own in **Settings → Appearance**. Some channels accept only certain reactions, or none; the picker shows what's available.
+
+## GIFs
+
+Select the **GIF** button in the message box to search for a GIF, or browse your organization's GIF library, and select one to send it. You can add GIFs to the library from the picker. GIFs play automatically unless you turn that off in **Settings → Appearance**, or your device asks for reduced motion. See [GIFs, reactions and emoji packs](gifs-and-reactions.md).
+
 ## Files
 
 Drag files onto the composer, paste them, or click 📎. Images, video and audio play inline, and PDFs open in your browser. Every channel's **Details → Files** tab lists what's been shared there.
