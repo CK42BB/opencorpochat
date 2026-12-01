@@ -12,6 +12,7 @@ export interface ServerInfoFlags {
   database: string;
   maxUploadCapMb: number;
   publicUrl: string;
+  gifKeys?: { giphy: 'env' | 'settings' | null; tenor: 'env' | 'settings' | null };
 }
 
 export function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {

@@ -207,3 +207,29 @@
 textarea.mono {
   font-family: var(--mono);
 }
+.admin-gif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.admin-gif {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+.admin-gif canvas,
+.admin-gif img {
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+}
+.admin-gif .del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--bg);
+}

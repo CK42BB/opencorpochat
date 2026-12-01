@@ -10,6 +10,8 @@ import { formatDateTime, formatRelative } from '../lib/format';
 import { t } from '../lib/i18n';
 import { Avatar, confirmDialog, Spinner } from '../components/ui';
 import { TwoFactorSetup } from './TwoFactorSetup';
+import { ReactionSetEditor } from '../components/ReactionSetEditor';
+import { DEFAULT_QUICK_REACTIONS } from '@ocpc/shared';
 import { describeUserAgent, savePrefs } from './common';
 
 function timezones(): string[] {
@@ -704,6 +706,65 @@ export function PreferencesSection() {
           {t('Enter adds a new line; Ctrl/⌘+Enter sends')}
         </label>
       </div>
+      <QuickReactionsCard />
+      <div className="card">
+        <h3>{t('GIFs')}</h3>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={prefs.autoplayGifs}
+            onChange={(e) => savePrefs({ autoplayGifs: e.target.checked })}
+          />
+          <span>
+            {t('Play GIFs automatically')}
+            <div className="faint small">
+              {t(
+                'When off, or when your device asks for reduced motion, GIFs show a still frame until you select them.',
+              )}
+            </div>
+          </span>
+        </label>
+      </div>
     </>
+  );
+}
+
+function QuickReactionsCard() {
+  const personal = useStore((s) => s.me!.preferences.quickReactions);
+  const org = useStore((s) => s.settings?.quickReactions ?? DEFAULT_QUICK_REACTIONS);
+  return (
+    <div className="card">
+      <h3>{t('Quick reactions')}</h3>
+      <p className="faint small">
+        {t('Shown first when you react, and on hover (the first three).')}
+      </p>
+      <label className="checkbox">
+        <input
+          type="radio"
+          name="quick-reactions"
+          checked={!personal}
+          onChange={() => savePrefs({ quickReactions: null })}
+        />
+        <span>
+          {t("Use my organization's set")} <span aria-hidden="true">{org.join(' ')}</span>
+        </span>
+      </label>
+      <label className="checkbox">
+        <input
+          type="radio"
+          name="quick-reactions"
+          checked={!!personal}
+          onChange={() => savePrefs({ quickReactions: org })}
+        />
+        {t('Choose my own')}
+      </label>
+      {personal && (
+        <ReactionSetEditor
+          value={personal}
+          onChange={(v) => savePrefs({ quickReactions: v })}
+          label={t('My quick reactions')}
+        />
+      )}
+    </div>
   );
 }

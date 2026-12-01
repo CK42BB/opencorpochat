@@ -446,6 +446,7 @@ async function channelFor(
     archived_at: null,
     created_at: nowIso(),
     last_message_at: null,
+    reactions: null,
   };
   await ctx.db.insertInto('channels').values(row).execute();
   await record(ctx, importId, src.kind, 'channel', c.id, row.id, true);
@@ -669,6 +670,7 @@ export async function runImport(
           poll: null,
           previews: null,
           forwarded_from: null,
+          gif: null,
           edited_at: m.editedAt ?? null,
           deleted_at: null,
           created_at: m.createdAt,

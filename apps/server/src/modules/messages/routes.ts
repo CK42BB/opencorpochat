@@ -7,6 +7,7 @@ import {
   canPostInChannel,
   EditMessageInput,
   ForwardMessageInput,
+  isReactionAllowed,
   PostMessageInput,
   ReactionInput,
   VoteInput,
@@ -20,7 +21,14 @@ import { badRequest, forbidden, notFound } from '../../lib/errors.js';
 import { route } from '../../lib/route.js';
 import { nowIso } from '../../lib/time.js';
 import { audit } from '../admin/audit.js';
-import { requireChannelAccess, requireMember, toMembership } from '../channels/service.js';
+import { resolveGif } from '../gifs/service.js';
+import {
+  getChannelRow,
+  reactionPolicy,
+  requireChannelAccess,
+  requireMember,
+  toMembership,
+} from '../channels/service.js';
 import {
   createMessage,
   deleteMessage,
@@ -143,6 +151,7 @@ export function messageRoutes(app: FastifyInstance, ctx: Ctx) {
               anonymous: body.poll.anonymous,
             }
           : undefined,
+        gif: body.gif ? await resolveGif(ctx, body.gif) : undefined,
       });
       return hydrateOne(ctx, row, user.id);
     },
@@ -247,12 +256,30 @@ export function messageRoutes(app: FastifyInstance, ctx: Ctx) {
       const { msg, membership } = await requireMessageAccess(ctx, user, params.id!);
       if (!membership) throw forbidden('Join the channel first');
       if (msg.deleted_at) throw badRequest('Message was deleted');
+      const channel = await getChannelRow(ctx, msg.channel_id);
+      const policy = reactionPolicy(channel);
+      if (!isReactionAllowed(policy, body.emoji))
+        throw badRequest(
+          policy.mode === 'none'
+            ? 'Reactions are turned off in this channel'
+            : 'That reaction is not available in this channel',
+        );
       const distinct = await ctx.db
         .selectFrom('reactions')
         .select('emoji')
         .distinct()
         .where('message_id', '=', msg.id)
         .execute();
+      const isNew = !distinct.some((d) => d.emoji === body.emoji);
+      // A new :custom: reaction must name an existing custom emoji.
+      if (isNew && /^:[a-z0-9_+-]{1,64}:$/.test(body.emoji)) {
+        const known = await ctx.db
+          .selectFrom('custom_emoji')
+          .select('name')
+          .where('name', '=', body.emoji.slice(1, -1))
+          .executeTakeFirst();
+        if (!known) throw badRequest('Unknown custom emoji');
+      }
       if (distinct.length >= 50 && !distinct.some((d) => d.emoji === body.emoji))
         throw badRequest('Too many different reactions');
       await ctx.db

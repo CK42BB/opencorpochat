@@ -80,6 +80,7 @@ export interface ChannelsTable {
   archived_at: string | null;
   created_at: string;
   last_message_at: string | null;
+  reactions: string | null;
 }
 
 export interface ChannelMembersTable {
@@ -107,6 +108,7 @@ export interface MessagesTable {
   poll: string | null;
   previews: string | null;
   forwarded_from: string | null;
+  gif: string | null;
   edited_at: string | null;
   deleted_at: string | null;
   created_at: string;
@@ -169,6 +171,17 @@ export interface FilesTable {
 export interface CustomEmojiTable {
   name: string;
   file_id: string;
+  created_by: string;
+  created_at: string;
+  pack: string;
+}
+
+export interface GifLibraryTable {
+  id: string;
+  file_id: string;
+  title: string;
+  /** Space-separated lowercase tags. */
+  tags: string;
   created_by: string;
   created_at: string;
 }
@@ -341,6 +354,7 @@ export interface Database {
   poll_votes: PollVotesTable;
   files: FilesTable;
   custom_emoji: CustomEmojiTable;
+  gif_library: GifLibraryTable;
   user_groups: UserGroupsTable;
   user_group_members: UserGroupMembersTable;
   webhooks: WebhooksTable;

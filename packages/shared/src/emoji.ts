@@ -349,9 +349,6 @@ export const EMOJI: Record<string, string> = {
   bulb_off: '💡',
 };
 
-/** A small curated set offered as one-click reactions. */
-export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '👀', '✅', '🙏', '🔥'];
-
 const SHORTCODE_RE = /:([a-z0-9_+-]{1,64}):/g;
 
 /** Replace :shortcode: with Unicode emoji where known; unknown codes are left for custom emoji. */

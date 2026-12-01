@@ -8,7 +8,17 @@ import { t } from '../lib/i18n';
 import { Spinner } from '../components/ui';
 import { ChipInput, SectionTitle, type ServerInfoFlags } from './common';
 
-type Form = Omit<Settings, 'iconUrl' | 'readReceipts'> & { iconFileId?: string | null };
+type Form = Omit<
+  Settings,
+  | 'iconUrl'
+  | 'readReceipts'
+  | 'quickReactions'
+  | 'gifProvider'
+  | 'gifRating'
+  | 'gifLibrary'
+  | 'gifProxy'
+  | 'gifSearch'
+> & { iconFileId?: string | null };
 
 const pick = (s: Settings): Form => ({
   name: s.name,

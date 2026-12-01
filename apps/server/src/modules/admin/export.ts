@@ -67,6 +67,8 @@ export async function* exportRecords(
       yield { type: 'user_group_member', data: g };
     for (const e of await ctx.db.selectFrom('custom_emoji').selectAll().execute())
       yield { type: 'custom_emoji', data: e };
+    for (const g of await ctx.db.selectFrom('gif_library').selectAll().execute())
+      yield { type: 'gif', data: g };
   }
 
   const msgs = paged((after) => {
@@ -83,6 +85,7 @@ export async function* exportRecords(
         'also_in_channel',
         'poll',
         'forwarded_from',
+        'gif',
         'edited_at',
         'deleted_at',
         'created_at',

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { Channel, ChannelKind, Membership, MyChannel, NotifyLevel } from '@ocpc/shared';
+import {
+  DEFAULT_REACTION_POLICY,
+  type Channel,
+  type ChannelKind,
+  type Membership,
+  type MyChannel,
+  type NotifyLevel,
+  type ReactionPolicy,
+} from '@ocpc/shared';
 import type { Ctx } from '../../context.js';
-import { bool } from '../../db/index.js';
+import { bool, json } from '../../db/index.js';
 import type { ChannelMembersTable, ChannelsTable, UsersTable } from '../../db/schema.js';
 import { conflict, forbidden, notFound } from '../../lib/errors.js';
 import { ulid } from '../../lib/ids.js';
@@ -22,6 +30,10 @@ export function toMembership(m: ChannelMembersTable): Membership {
   };
 }
 
+export function reactionPolicy(row: Pick<ChannelsTable, 'reactions'>): ReactionPolicy {
+  return json<ReactionPolicy>(row.reactions, DEFAULT_REACTION_POLICY);
+}
+
 export function toChannel(row: ChannelsTable, memberCount: number, dmUserIds?: string[]): Channel {
   return {
     id: row.id,
@@ -36,6 +48,7 @@ export function toChannel(row: ChannelsTable, memberCount: number, dmUserIds?: s
     createdAt: row.created_at,
     lastMessageAt: row.last_message_at,
     memberCount,
+    reactions: reactionPolicy(row),
     ...(dmUserIds ? { dmUserIds } : {}),
   };
 }
@@ -365,6 +378,7 @@ export async function createChannel(
     archived_at: null,
     created_at: nowIso(),
     last_message_at: null,
+    reactions: null,
   };
   await ctx.db.insertInto('channels').values(row).execute();
   await addMembers(ctx, row, [input.createdBy], input.createdBy, { silent: true, role: 'admin' });
@@ -408,6 +422,7 @@ export async function openDm(ctx: Ctx, me: UsersTable, otherIds: string[]) {
     archived_at: null,
     created_at: nowIso(),
     last_message_at: null,
+    reactions: null,
   };
   await ctx.db.insertInto('channels').values(row).execute();
   await addMembers(ctx, row, ids, me.id, { silent: true });

@@ -30,7 +30,7 @@ import {
 import {
   canDeleteMessage,
   canEditMessage,
-  QUICK_REACTIONS,
+  isReactionAllowed,
   type FileInfo,
   type Message as Msg,
 } from '@ocpc/shared';
@@ -41,6 +41,8 @@ import { isJumboEmoji, renderMarkdown } from '../lib/markdown';
 import { t, plural } from '../lib/i18n';
 import { Avatar, confirmDialog, copyText, Menu, Popover } from './ui';
 import { EmojiGlyph, EmojiPicker, pushRecent } from './EmojiPicker';
+import { GifView } from './Gif';
+import { useQuickReactions, useReactionPolicy } from '../lib/reactions';
 import { UserCard } from './UserCard';
 import { useRenderContext } from './useRenderContext';
 import { ForwardModal, ReminderModal } from './modals';
@@ -246,6 +248,9 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
   const author = useStore((s) => (m.userId ? s.users[m.userId] : undefined));
   const channel = useStore((s) => s.channels[m.channelId]);
   const settings = useStore((s) => s.settings);
+  const policy = useReactionPolicy(m.channelId);
+  const quick = useQuickReactions(m.channelId);
+  const canReact = policy.mode !== 'none';
   const compact = useStore((s) => s.me?.preferences.density === 'compact');
   const allUsers = useStore((s) => s.users);
   const replyUsers = m.replyUserIds.map((id) => allUsers[id]);
@@ -486,6 +491,7 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
           </div>
         )}
         {m.poll && <PollView m={m} />}
+        {m.gif && <GifView gif={m.gif} />}
         {m.previews.map((p) => (
           <div className="link-preview" key={p.url}>
             <div className="grow">
@@ -513,6 +519,7 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
                   className={`reaction ${mine ? 'mine' : ''}`}
                   title={`${who} ${t('reacted with')} ${r.emoji}`}
                   aria-pressed={mine}
+                  disabled={!mine && !isReactionAllowed(policy, r.emoji)}
                   onClick={() => toggleReaction(m, r.emoji, me.id)}
                 >
                   <EmojiGlyph value={r.emoji} />
@@ -520,13 +527,15 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
                 </button>
               );
             })}
-            <button
-              className="reaction reaction-add"
-              onClick={(e) => setEmojiAnchor(e.currentTarget)}
-              aria-label={t('Add reaction')}
-            >
-              <SmilePlus size={14} />
-            </button>
+            {canReact && (
+              <button
+                className="reaction reaction-add"
+                onClick={(e) => setEmojiAnchor(e.currentTarget)}
+                aria-label={t('Add reaction')}
+              >
+                <SmilePlus size={14} />
+              </button>
+            )}
           </div>
         )}
         {m.replyCount > 0 && context !== 'thread' && !m.threadRootId && (
@@ -557,24 +566,26 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
 
       {!pending && !editing && channel && (
         <div className="msg-actions" role="toolbar" aria-label={t('Message actions')}>
-          {QUICK_REACTIONS.slice(0, 3).map((e) => (
+          {quick.slice(0, 3).map((e) => (
             <button
               key={e}
               className="icon-btn quick-emoji"
               onClick={() => toggleReaction(m, e, me.id)}
               aria-label={`${t('React with')} ${e}`}
             >
-              {e}
+              <EmojiGlyph value={e} />
             </button>
           ))}
-          <button
-            className="icon-btn"
-            onClick={(e) => setEmojiAnchor(e.currentTarget)}
-            aria-label={t('Add reaction')}
-            title={t('Add reaction')}
-          >
-            <SmilePlus size={17} />
-          </button>
+          {canReact && (
+            <button
+              className="icon-btn"
+              onClick={(e) => setEmojiAnchor(e.currentTarget)}
+              aria-label={t('Add reaction')}
+              title={t('Add reaction')}
+            >
+              <SmilePlus size={17} />
+            </button>
+          )}
           {context !== 'thread' && !m.threadRootId && (
             <button
               className="icon-btn"
@@ -687,6 +698,8 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
           anchor={emojiAnchor}
           onClose={() => setEmojiAnchor(null)}
           onPick={(e) => toggleReaction(m, e, me.id)}
+          quick={quick}
+          allowed={policy.mode === 'set' ? policy.emoji : undefined}
         />
       )}
       {cardAnchor && (

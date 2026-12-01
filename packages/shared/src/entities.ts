@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Wire-format entity types shared by server and clients.
+import type { ReactionPolicy } from './reactions.js';
 
 export type Role = 'owner' | 'admin' | 'member' | 'guest' | 'bot';
 export type ChannelKind = 'public' | 'private' | 'dm' | 'group_dm';
@@ -43,6 +44,10 @@ export interface UserPreferences {
   keywords: string[];
   notifySchedule: { enabled: boolean; start: string; end: string; days: number[] };
   sidebarSections: { id: string; name: string; channelIds: string[] }[];
+  /** Personal quick reactions; null uses the organization's set. */
+  quickReactions: string[] | null;
+  /** Play GIFs automatically (they never autoplay when the system asks for reduced motion). */
+  autoplayGifs: boolean;
 }
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
@@ -54,6 +59,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   keywords: [],
   notifySchedule: { enabled: false, start: '09:00', end: '18:00', days: [1, 2, 3, 4, 5] },
   sidebarSections: [],
+  quickReactions: null,
+  autoplayGifs: true,
 };
 
 export interface Channel {
@@ -69,6 +76,8 @@ export interface Channel {
   createdAt: string;
   lastMessageAt: string | null;
   memberCount: number;
+  /** Which reactions the channel accepts. */
+  reactions: ReactionPolicy;
   /** For DMs / group DMs: the member user ids. */
   dmUserIds?: string[];
 }
@@ -134,6 +143,23 @@ export interface Poll {
   closed: boolean;
 }
 
+export type GifSource = 'giphy' | 'tenor' | 'library';
+
+/** A GIF, ready to display. URLs are loadable by the client (proxied through the server by default). */
+export interface Gif {
+  source: GifSource;
+  id: string;
+  title: string;
+  /** Animated image (GIF or WebP). */
+  url: string;
+  /** Silent looping video, smaller than the GIF when available. */
+  mp4: string | null;
+  /** A still frame, for reduced motion and paused playback. */
+  still: string | null;
+  width: number;
+  height: number;
+}
+
 export interface Message {
   id: string;
   channelId: string;
@@ -156,6 +182,7 @@ export interface Message {
   saved: boolean;
   previews: LinkPreview[];
   poll: Poll | null;
+  gif: Gif | null;
   forwardedFrom: { messageId: string; channelId: string; userId: string | null } | null;
 }
 
@@ -183,6 +210,22 @@ export interface CustomEmoji {
   name: string;
   url: string;
   createdBy: string;
+  /** Pack (category) the emoji belongs to; empty for none. */
+  pack: string;
+}
+
+export interface GifSearchResult {
+  source: GifSource;
+  items: Gif[];
+  /** Pass as `pos` to get the next page; null at the end. */
+  next: string | null;
+}
+
+export interface GifLibraryItem extends Gif {
+  source: 'library';
+  tags: string[];
+  createdBy: string;
+  createdAt: string;
 }
 
 export interface Session {
@@ -271,6 +314,18 @@ export interface OrgSettings {
   allowedMimePrefixes: string[];
   defaultChannelIds: string[];
   messageEditWindowMinutes: number | null;
+  /** Default quick reactions for everyone. */
+  quickReactions: string[];
+  /** GIF search provider; it is only active when an API key is configured. */
+  gifProvider: 'off' | 'giphy' | 'tenor';
+  /** Highest content rating returned by GIF search. */
+  gifRating: 'g' | 'pg' | 'pg-13' | 'r';
+  /** Offer the organization's own GIF library. */
+  gifLibrary: boolean;
+  /** Load GIFs through this server, so viewers' IP addresses aren't shared with the provider. */
+  gifProxy: boolean;
+  /** True when GIF search is configured and on (read-only). */
+  gifSearch: boolean;
 }
 
 export interface ServerInfo {
