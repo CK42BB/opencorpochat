@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Admin: the organization's quick reactions, custom emoji and emoji packs.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, PackageOpen, Trash2, Upload } from 'lucide-react';
 import {
   DEFAULT_QUICK_REACTIONS,
@@ -169,11 +169,35 @@ function ImportPack() {
   );
 }
 
+/** Draws a chosen image file onto a canvas (no file-derived URL ever reaches the DOM). */
+function ImagePreview({ file, size }: { file: File; size: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    createImageBitmap(file)
+      .then((bmp) => {
+        const c = ref.current;
+        const ctx = c?.getContext('2d');
+        if (cancelled || !c || !ctx) return bmp.close();
+        const scale = Math.min(size / bmp.width, size / bmp.height);
+        const w = bmp.width * scale;
+        const h = bmp.height * scale;
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(bmp, (size - w) / 2, (size - h) / 2, w, h);
+        bmp.close();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [file, size]);
+  return <canvas ref={ref} width={size} height={size} aria-hidden="true" />;
+}
+
 function AddEmoji({ packs }: { packs: string[] }) {
   const [name, setName] = useState('');
   const [pack, setPack] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const valid = EMOJI_NAME_RE.test(name) && !!file;
@@ -183,8 +207,6 @@ function AddEmoji({ packs }: { packs: string[] }) {
     if (!f.type.startsWith('image/')) return toast(t('Choose an image file'), 'error');
     if (f.size > 256 * 1024) return toast(t('Emoji images must be under 256 KB'), 'error');
     setFile(f);
-    if (preview) URL.revokeObjectURL(preview);
-    setPreview(URL.createObjectURL(f));
     if (!name)
       setName(
         f.name
@@ -209,7 +231,6 @@ function AddEmoji({ packs }: { packs: string[] }) {
       toast(t(':{name}: added', { name }), 'success');
       setName('');
       setFile(null);
-      setPreview(null);
     } catch (err) {
       toastError(err);
     } finally {
@@ -222,11 +243,7 @@ function AddEmoji({ packs }: { packs: string[] }) {
       <h3>{t('Add emoji')}</h3>
       <div className="row" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <button className="btn" onClick={() => input.current?.click()}>
-          {preview ? (
-            <img src={preview} alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
-          ) : (
-            <Upload size={15} />
-          )}{' '}
+          {file ? <ImagePreview file={file} size={24} /> : <Upload size={15} />}{' '}
           {file ? t('Change image') : t('Choose image')}
         </button>
         <input
