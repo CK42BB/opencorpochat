@@ -82,8 +82,14 @@ await Promise.all(
       console.error(`✗ ${a.name}: ${data.error?.message ?? res.status}`);
       return;
     }
+    const png = Buffer.from(String(data.data?.[0]?.b64_json ?? ''), 'base64');
+    // Only ever write a PNG image, and only to the fixed paths listed in ART.
+    if (png.length < 8 || png.readUInt32BE(0) !== 0x89504e47 || png.length > 20 * 1024 * 1024) {
+      console.error(`✗ ${a.name}: the response was not a PNG image`);
+      return;
+    }
     mkdirSync(path.dirname(a.name), { recursive: true });
-    writeFileSync(a.name, Buffer.from(data.data[0].b64_json, 'base64'));
+    writeFileSync(a.name, png);
     console.log(`✓ ${a.name}`);
   }),
 );

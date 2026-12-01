@@ -146,6 +146,8 @@ export function generateRecoveryCodes(n = 10) {
 }
 
 // ---------- Minimal HS256 JWT (used for LiveKit access tokens) ----------
+// This signs a token with the LiveKit API secret (HMAC-SHA256, as LiveKit requires).
+// It is a message signature, not password storage; passwords use scrypt (hashPassword).
 
 export function signJwtHs256(payload: Record<string, unknown>, secret: string) {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');

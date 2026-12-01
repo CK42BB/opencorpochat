@@ -5,15 +5,22 @@ import type { Ctx } from '../../context.js';
 import { safeFetch } from '../../lib/safe-fetch.js';
 import { publishMessage } from './service.js';
 
-const decode = (s: string) =>
-  s
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/** Decode HTML entities in one pass, so "&amp;lt;" becomes "&lt;", not "<". */
+export function decodeEntities(s: string): string {
+  return s
+    .replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (whole, dec, hex, name) => {
+      if (name) return NAMED[(name as string).toLowerCase()] ?? whole;
+      const cp = dec ? Number(dec) : parseInt(hex as string, 16);
+      // Invalid code points stay as written instead of throwing.
+      return cp > 0 && cp <= 0x10ffff && (cp < 0xd800 || cp > 0xdfff)
+        ? String.fromCodePoint(cp)
+        : whole;
+    })
     .trim();
+}
+const decode = decodeEntities;
 
 function meta(html: string, keys: string[]) {
   for (const key of keys) {

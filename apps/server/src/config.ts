@@ -138,10 +138,15 @@ export function generateVapidKeys() {
 /** Read a value persisted in the data dir, or create it once. */
 function persisted(dataDir: string, name: string, make: () => string): string {
   const file = path.join(dataDir, name);
-  if (existsSync(file)) return readFileSync(file, 'utf8').trim();
-  const v = make();
-  writeFileSync(file, v + '\n', { mode: 0o600 });
-  return v;
+  try {
+    // Create it exclusively, so two processes starting at once can't both write a value.
+    const v = make();
+    writeFileSync(file, v + '\n', { mode: 0o600, flag: 'wx' });
+    return v;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    return readFileSync(file, 'utf8').trim();
+  }
 }
 
 export function loadConfig(
