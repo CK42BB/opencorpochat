@@ -29,6 +29,8 @@ export function iceServers(ctx: Ctx, userId: string): IceServer[] {
   if (ctx.config.turn.urls.length) {
     if (ctx.config.turn.secret) {
       // TURN REST API scheme (coturn use-auth-secret): username = expiry:user, credential = HMAC-SHA1.
+      // SHA-1 is required by the scheme (draft-uberti-behave-turn-rest, coturn) and is used here
+      // as an HMAC, which remains secure; it's not a password hash. The credential expires in 12h.
       const username = `${Math.floor(Date.now() / 1000) + 12 * 3600}:${userId}`;
       const credential = createHmac('sha1', ctx.config.turn.secret)
         .update(username)

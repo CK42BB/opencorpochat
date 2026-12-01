@@ -2,6 +2,7 @@
 // WebSocket connection with exponential backoff, idle detection and gap-fill on reconnect.
 import type { ClientFrame, ServerEvent } from '@ocpc/shared';
 import { applyEvent, loadBootstrap, loadLatest, useStore } from './store';
+import { parseFrame } from './frames';
 
 let ws: WebSocket | null = null;
 let attempts = 0;
@@ -40,7 +41,7 @@ export function connect() {
   };
   ws.onmessage = (ev) => {
     try {
-      const e = JSON.parse(ev.data) as ServerEvent | { type: 'pong' };
+      const e = parseFrame<ServerEvent | { type: 'pong' }>(String(ev.data));
       if (e.type !== 'pong') applyEvent(e as ServerEvent);
     } catch (err) {
       console.error('bad realtime frame', err);
