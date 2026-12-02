@@ -28,13 +28,13 @@ export function Export() {
       <div className="card">
         <h3>{t('Command-line tools')}</h3>
         <p className="muted small" style={{ marginTop: 0 }}>
-          {t('Run these on the server (in Docker: docker exec -it <container> ocpc <command>).')}
+          {t('Run these on the server (in Docker: docker exec -it <container> ochat <command>).')}
         </p>
         <table className="table">
           <tbody>
             <tr>
               <td>
-                <code>ocpc backup --out /backups/today</code>
+                <code>ochat backup --out /backups/today</code>
               </td>
               <td className="small">
                 {t(
@@ -44,19 +44,19 @@ export function Export() {
             </tr>
             <tr>
               <td>
-                <code>ocpc restore --in /backups/today</code>
+                <code>ochat restore --in /backups/today</code>
               </td>
               <td className="small">{t('Restore a backup (stop the server first).')}</td>
             </tr>
             <tr>
               <td>
-                <code>ocpc export --out org.ndjson</code>
+                <code>ochat export --out org.ndjson</code>
               </td>
               <td className="small">{t('The same export as the button above.')}</td>
             </tr>
             <tr>
               <td>
-                <code>ocpc import --in export.zip</code>
+                <code>ochat import --in export.zip</code>
               </td>
               <td className="small">
                 {t(

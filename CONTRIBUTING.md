@@ -1,4 +1,4 @@
-# Contributing to OpenCorpoChat
+# Contributing to OpenChat
 
 Thank you for helping build team chat that organizations truly own! This guide covers how to set up a dev environment, the project's conventions, and the legal requirements every contribution has to meet.
 
@@ -6,7 +6,7 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
 
-- **Report bugs** and **suggest features** with the [issue forms](https://github.com/CK42BB/opencorpochat/issues/new/choose).
+- **Report bugs** and **suggest features** with the [issue forms](https://github.com/CK42BB/open-chat/issues/new/choose).
 - **Improve docs.** The admin guide is written for non-experts, so if something confused you, it'll confuse others.
 - **Translate** the UI. All strings live in `apps/web/src/i18n/`.
 - **Write code.** Look for issues labelled `good first issue` or `help wanted`.
@@ -24,13 +24,13 @@ For anything large (a new feature, a new dependency, or a data-model change), pl
 
 No database server is needed. Development uses SQLite in `apps/server/data/`.
 
-> New here? The **[development guide](docs/development.md)** has a codebase tour, the request lifecycle, migration rules and a step-by-step "add a feature" recipe. If you're adapting OpenCorpoChat for your own organization, see **[forking & rebranding](docs/forking.md)**.
+> New here? The **[development guide](docs/development.md)** has a codebase tour, the request lifecycle, migration rules and a step-by-step "add a feature" recipe. If you're adapting OpenChat for your own organization, see **[forking & rebranding](docs/forking.md)**.
 
 ### Run it
 
 ```bash
-git clone https://github.com/CK42BB/opencorpochat.git
-cd opencorpochat
+git clone https://github.com/CK42BB/open-chat.git
+cd ochat
 pnpm install
 pnpm dev
 ```
@@ -56,8 +56,8 @@ On first visit you'll see the **setup wizard**, which creates the owner account.
 ### Testing against PostgreSQL
 
 ```bash
-docker run -d --name ocpc-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ocpc -p 5432:5432 postgres:17
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/ocpc pnpm --filter @ocpc/server test
+docker run -d --name ochat-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ochat -p 5432:5432 postgres:17
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/ochat pnpm --filter @opensuite/chat-server test
 ```
 
 CI runs the server test suite against both SQLite and PostgreSQL.
@@ -65,9 +65,9 @@ CI runs the server test suite against both SQLite and PostgreSQL.
 ## Repository layout
 
 ```
-opencorpochat/
+ochat/
 ├── apps/
-│   ├── server/          # Fastify API, WebSocket gateway, jobs, CLI (ocpc)
+│   ├── server/          # Fastify API, WebSocket gateway, jobs, CLI (ochat)
 │   └── web/             # React SPA / PWA
 ├── packages/
 │   └── shared/          # Zod schemas, event types, permission constants, utils
@@ -147,7 +147,7 @@ We don't use a Contributor License Agreement. You keep your copyright, and your 
 
 ## IP guardrails (reviewer checklist)
 
-OpenCorpoChat must stay legally clean so any organization can adopt it without risk. Reviewers check every PR against this list, and authors should self-check before requesting review.
+OpenChat must stay legally clean so any organization can adopt it without risk. Reviewers check every PR against this list, and authors should self-check before requesting review.
 
 - [ ] **Original work.** No code copied from proprietary products. Code from other open-source projects is allowed only if it's under an AGPL-compatible license (MIT, BSD, Apache-2.0, ISC, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0). It must keep its copyright notice and be recorded in `NOTICE`.
 - [ ] **No reverse engineering.** Nothing derived from decompiling or inspecting proprietary clients, or from private/undocumented APIs. Interoperability (for example, importers) uses only publicly documented formats and open standards.

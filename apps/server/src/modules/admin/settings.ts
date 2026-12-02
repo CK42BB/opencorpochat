@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Org-level settings stored in the database, cached in memory.
-import { DEFAULT_QUICK_REACTIONS, type OrgSettings } from '@ocpc/shared';
+import { DEFAULT_QUICK_REACTIONS, type OrgSettings } from '@opensuite/chat-shared';
 import type { DB } from '../../db/index.js';
 
 export const DEFAULT_SETTINGS: OrgSettings = {
-  name: 'OpenCorpoChat',
+  name: 'OpenChat',
   iconUrl: null,
   allowSignupDomains: [],
   require2fa: false,

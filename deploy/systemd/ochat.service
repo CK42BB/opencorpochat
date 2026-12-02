@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Bare-metal systemd unit. Assumes the repository is built in /opt/ochat
+# (pnpm install && pnpm build) and runs as a dedicated `ochat` user.
+#
+#   sudo useradd --system --home /var/lib/ochat --create-home ochat
+#   sudo cp deploy/systemd/ochat.service /etc/systemd/system/
+#   sudo mkdir -p /etc/ochat && sudo cp deploy/compose/.env.example /etc/ochat/env
+#   sudo systemctl daemon-reload && sudo systemctl enable --now ochat
+
+[Unit]
+Description=OpenChat team chat server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ochat
+Group=ochat
+WorkingDirectory=/opt/ochat
+Environment=NODE_ENV=production
+Environment=OCHAT_DATA_DIR=/var/lib/ochat
+EnvironmentFile=-/etc/ochat/env
+ExecStart=/usr/bin/node apps/server/dist/index.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ochat
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

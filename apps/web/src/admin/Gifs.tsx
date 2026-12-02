@@ -2,7 +2,7 @@
 // Admin: GIF search provider, content rating, privacy proxy and the organization's GIF library.
 import { useEffect, useState } from 'react';
 import { ExternalLink, Trash2 } from 'lucide-react';
-import type { GifLibraryItem, GifSearchResult, OrgSettings } from '@ocpc/shared';
+import type { GifLibraryItem, GifSearchResult, OrgSettings } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { t } from '../lib/i18n';
@@ -102,7 +102,7 @@ function ProviderSettings() {
             {keySource === 'env' ? (
               <p className="small">
                 {t('Set on the server with {var}.', {
-                  var: provider === 'giphy' ? 'OCPC_GIPHY_API_KEY' : 'OCPC_TENOR_API_KEY',
+                  var: provider === 'giphy' ? 'OCHAT_GIPHY_API_KEY' : 'OCHAT_TENOR_API_KEY',
                 })}
               </p>
             ) : (

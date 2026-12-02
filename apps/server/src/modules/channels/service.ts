@@ -7,14 +7,14 @@ import {
   type MyChannel,
   type NotifyLevel,
   type ReactionPolicy,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { bool, json } from '../../db/index.js';
 import type { ChannelMembersTable, ChannelsTable, UsersTable } from '../../db/schema.js';
 import { conflict, forbidden, notFound } from '../../lib/errors.js';
 import { ulid } from '../../lib/ids.js';
 import { nowIso } from '../../lib/time.js';
-import { canViewChannel } from '@ocpc/shared';
+import { canViewChannel } from '@opensuite/chat-shared';
 import { createMessage } from '../messages/service.js';
 
 export function toMembership(m: ChannelMembersTable): Membership {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // WebSocket endpoint: GET /api/v1/ws (session cookie or ?token=<api token>).
 import type { FastifyInstance } from 'fastify';
-import type { ClientFrame } from '@ocpc/shared';
+import type { ClientFrame } from '@opensuite/chat-shared';
 import type { Ctx } from '../context.js';
 import { ulid } from '../lib/ids.js';
 import { nowIso } from '../lib/time.js';

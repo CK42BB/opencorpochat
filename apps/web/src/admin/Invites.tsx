@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { Invite } from '@ocpc/shared';
+import type { Invite } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { formatDateTime } from '../lib/format';

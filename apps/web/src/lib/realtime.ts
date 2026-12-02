@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // WebSocket connection with exponential backoff, idle detection and gap-fill on reconnect.
-import type { ClientFrame, ServerEvent } from '@ocpc/shared';
+import type { ClientFrame, ServerEvent } from '@opensuite/chat-shared';
 import { applyEvent, loadBootstrap, loadLatest, useStore } from './store';
 import { parseFrame } from './frames';
 

@@ -12,7 +12,7 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
-import type { CallParticipant } from '@ocpc/shared';
+import type { CallParticipant } from '@opensuite/chat-shared';
 import { channelTitle, displayName, useStore } from '../lib/store';
 import { t } from '../lib/i18n';
 import { Avatar, Popover } from '../components/ui';

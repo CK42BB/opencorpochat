@@ -14,11 +14,11 @@ No. If you can follow the [Docker Compose steps](admin-guide.md#3-recommended-pr
 
 ### Can we move our history over from our current chat tool?
 
-Yes, from Slack-format workspace exports and from Microsoft Teams. Open **Admin → Migrate**, upload the archive, review what it contains and choose what to bring over. For Teams, `ocpc collect-teams` first collects your data through Microsoft's documented Graph API. Private channels and direct messages are only imported if you explicitly include them. People claim their own accounts with their history in place. See the [migration guide](migration.md). Contributions of new importers that use publicly documented formats are welcome.
+Yes, from Slack-format workspace exports and from Microsoft Teams. Open **Admin → Migrate**, upload the archive, review what it contains and choose what to bring over. For Teams, `ochat collect-teams` first collects your data through Microsoft's documented Graph API. Private channels and direct messages are only imported if you explicitly include them. People claim their own accounts with their history in place. See the [migration guide](migration.md). Contributions of new importers that use publicly documented formats are welcome.
 
 ### Is it affiliated with Slack or Microsoft?
 
-No. OpenCorpoChat is an independent, original project. It uses only open standards and publicly documented formats. Other companies' product names appear in our docs only to describe compatibility.
+No. OpenChat is an independent, original project. It uses only open standards and publicly documented formats. Other companies' product names appear in our docs only to describe compatibility.
 
 ### Is it end-to-end encrypted?
 
@@ -30,11 +30,11 @@ No. It makes no outbound connections unless you configure a service that needs o
 
 ### Is there a mobile app?
 
-OpenCorpoChat is a **Progressive Web App (PWA)**. On a phone, open your chat URL and choose _Add to Home Screen_ or _Install app_. You get an app icon, full-screen use and push notifications, including on iOS 16.4 and later. Native apps are a possible future addition.
+OpenChat is a **Progressive Web App (PWA)**. On a phone, open your chat URL and choose _Add to Home Screen_ or _Install app_. You get an app icon, full-screen use and push notifications, including on iOS 16.4 and later. Native apps are a possible future addition.
 
 ### What does the AGPL mean for my company?
 
-You can use and modify OpenCorpoChat internally with no obligations. If you **modify** it and let people use your modified version over a network, you must offer those users its source code. The built-in "Source code" link (`OCPC_SOURCE_URL`) makes that easy. Bots and integrations that talk to the API are separate programs and can use any license. This is not legal advice. See [ADR 0004](adr/0004-agpl-license.md).
+You can use and modify OpenChat internally with no obligations. If you **modify** it and let people use your modified version over a network, you must offer those users its source code. The built-in "Source code" link (`OCHAT_SOURCE_URL`) makes that easy. Bots and integrations that talk to the API are separate programs and can use any license. This is not legal advice. See [ADR 0004](adr/0004-agpl-license.md).
 
 ### Can we change the name/logo/colors for our company?
 

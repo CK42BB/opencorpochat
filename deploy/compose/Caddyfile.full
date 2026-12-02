@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Used by docker-compose.full.yml: chat app plus the LiveKit signaling endpoint.
-{$OCPC_DOMAIN} {
+{$OCHAT_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy app:8080
 }

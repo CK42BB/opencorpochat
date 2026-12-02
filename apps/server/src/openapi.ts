@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Generates an OpenAPI 3.1 document from the route registry (see lib/route.ts).
 import { z } from 'zod';
-import { VERSION } from '@ocpc/shared';
+import { VERSION } from '@opensuite/chat-shared';
 import type { RouteDoc } from './lib/route.js';
 
 function schemaOf(t: z.ZodType | undefined, io: 'input' | 'output' = 'input') {
@@ -56,11 +56,11 @@ export function buildOpenApi(routes: RouteDoc[], publicUrl: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'OpenCorpoChat API',
+      title: 'OpenChat API',
       version: VERSION,
       description:
-        'REST API for OpenCorpoChat. Authenticate with a session cookie (web app) or `Authorization: Bearer <token>` (bots, scripts). ' +
-        'Cookie-authenticated non-GET requests must send the header `X-OCPC-CSRF: 1`. Realtime events: `GET /api/v1/ws` (WebSocket).',
+        'REST API for OpenChat. Authenticate with a session cookie (web app) or `Authorization: Bearer <token>` (bots, scripts). ' +
+        'Cookie-authenticated non-GET requests must send the header `X-Suite-CSRF: 1`. Realtime events: `GET /api/v1/ws` (WebSocket).',
       license: { name: 'AGPL-3.0-only', identifier: 'AGPL-3.0-only' },
     },
     servers: [{ url: publicUrl }],
@@ -68,7 +68,7 @@ export function buildOpenApi(routes: RouteDoc[], publicUrl: string) {
     components: {
       securitySchemes: {
         bearer: { type: 'http', scheme: 'bearer' },
-        cookie: { type: 'apiKey', in: 'cookie', name: 'ocpc_session' },
+        cookie: { type: 'apiKey', in: 'cookie', name: 'ochat_session' },
       },
       schemas: {
         Error: {

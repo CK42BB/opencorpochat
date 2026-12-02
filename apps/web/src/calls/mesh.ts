@@ -3,7 +3,7 @@
 // relays signaling over the WebSocket. Each connection carries one audio and one video
 // transceiver; camera/screen switches use replaceTrack, so most changes need no
 // renegotiation. Renegotiation, when it happens, follows the "perfect negotiation" pattern.
-import type { CallInfo, CallSignal, IceServer } from '@ocpc/shared';
+import type { CallInfo, CallSignal, IceServer } from '@opensuite/chat-shared';
 import { send } from '../lib/realtime';
 import { setRemote, useCallStore } from './callStore';
 import { getCamera, getMic, getScreen, SpeakingMonitor } from './media';
@@ -261,7 +261,7 @@ export class MeshTransport implements CallTransport {
     useCallStore.setState({ status: connected ? 'connected' : 'connecting' });
   }
 
-  /** Snapshot for troubleshooting: run `ocpcCallDebug()` in the browser console during a call. */
+  /** Snapshot for troubleshooting: run `ochatCallDebug()` in the browser console during a call. */
   async debugInfo() {
     const out = [];
     for (const p of this.peers.values()) {

@@ -14,7 +14,7 @@
 // - People are created as inactive accounts. They claim them with an email-bound invite
 //   or single sign-on, so nobody can take over someone else's history.
 import { Readable } from 'node:stream';
-import { replaceShortcodes } from '@ocpc/shared';
+import { replaceShortcodes } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import type { ChannelsTable, MessagesTable } from '../../db/schema.js';
 import { ulid } from '../../lib/ids.js';

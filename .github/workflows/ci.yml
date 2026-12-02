@@ -41,7 +41,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: ocpc
+          POSTGRES_DB: ochat
         ports:
           - 5432:5432
         options: >-
@@ -50,7 +50,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ocpc
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ochat
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -59,8 +59,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ocpc/shared build
-      - run: pnpm --filter @ocpc/server test
+      - run: pnpm --filter @opensuite/chat-shared build
+      - run: pnpm --filter @opensuite/chat-server test
 
   e2e:
     name: End-to-end (Playwright)

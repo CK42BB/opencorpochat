@@ -23,7 +23,7 @@ export async function request<T = unknown>(
   body?: Json | FormData,
   opts: { signal?: AbortSignal; quiet401?: boolean } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = { 'X-OCPC-CSRF': '1' };
+  const headers: Record<string, string> = { 'X-Suite-CSRF': '1' };
   let payload: BodyInit | undefined;
   if (body instanceof FormData) payload = body;
   else if (body !== undefined) {
@@ -72,12 +72,12 @@ export function uploadFile(
   file: File,
   onProgress?: (fraction: number) => void,
   dims?: { width: number; height: number },
-): { promise: Promise<import('@ocpc/shared').FileInfo>; abort: () => void } {
+): { promise: Promise<import('@opensuite/chat-shared').FileInfo>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const q = dims ? `?width=${dims.width}&height=${dims.height}` : '';
-  const promise = new Promise<import('@ocpc/shared').FileInfo>((resolve, reject) => {
+  const promise = new Promise<import('@opensuite/chat-shared').FileInfo>((resolve, reject) => {
     xhr.open('POST', `/api/v1/files${q}`);
-    xhr.setRequestHeader('X-OCPC-CSRF', '1');
+    xhr.setRequestHeader('X-Suite-CSRF', '1');
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {
       let data: { message?: string; error?: string } = {};

@@ -166,7 +166,7 @@ export function archiveSize(file: string): number {
 
 /** Decide which reader handles an archive by looking at its contents. */
 export function detectSource(a: Archive): SourceKind | null {
-  if (a.files.some((f) => /(^|\/)ocpc-teams-manifest\.json$/.test(f))) return 'teams';
+  if (a.files.some((f) => /(^|\/)ochat-teams-manifest\.json$/.test(f))) return 'teams';
   if (
     a.files.some((f) => /(^|\/)users\.json$/.test(f)) &&
     a.files.some((f) => /(^|\/)channels\.json$/.test(f))
@@ -187,6 +187,6 @@ export async function openSource(input: string, kind?: SourceKind): Promise<Migr
   }
   archive.close();
   throw new Error(
-    'Unrecognized archive. Expected a Slack-format workspace export, or a Microsoft Teams archive made with "ocpc collect-teams".',
+    'Unrecognized archive. Expected a Slack-format workspace export, or a Microsoft Teams archive made with "ochat collect-teams".',
   );
 }

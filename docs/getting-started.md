@@ -16,12 +16,12 @@ When you're done, work through the [first-day checklist](#first-day-checklist-fo
 ## A. Try it locally in 60 seconds
 
 ```sh
-docker run -d --name ocpc -p 8080:8080 -v ocpc-data:/data \
-  -e OCPC_PUBLIC_URL=http://localhost:8080 \
-  ghcr.io/ck42bb/opencorpochat:latest
+docker run -d --name ochat -p 8080:8080 -v ochat-data:/data \
+  -e OCHAT_PUBLIC_URL=http://localhost:8080 \
+  ghcr.io/ck42bb/ochat:latest
 
 # Optional: fill it with a demo company
-docker exec -it ocpc ocpc seed-demo
+docker exec -it ochat ochat seed-demo
 ```
 
 Open **http://localhost:8080**.
@@ -34,7 +34,7 @@ Open **http://localhost:8080**.
 To throw everything away afterwards:
 
 ```sh
-docker rm -f ocpc && docker volume rm ocpc-data
+docker rm -f ochat && docker volume rm ochat-data
 ```
 
 ---
@@ -60,10 +60,10 @@ sudo ufw allow 80,443/tcp && sudo ufw allow 443/udp && sudo ufw allow 3478/udp
 **3. Download the compose files and configure:**
 
 ```sh
-git clone https://github.com/CK42BB/opencorpochat.git
-cd opencorpochat/deploy/compose
+git clone https://github.com/CK42BB/open-chat.git
+cd ochat/deploy/compose
 cp .env.example .env
-nano .env          # set OCPC_DOMAIN=chat.example.com
+nano .env          # set OCHAT_DOMAIN=chat.example.com
 docker compose up -d
 ```
 
@@ -78,14 +78,14 @@ docker compose up -d
 Requirements: **Node.js ≥ 22.12** and **pnpm 10** (`corepack enable`).
 
 ```sh
-git clone https://github.com/CK42BB/opencorpochat.git
-cd opencorpochat
+git clone https://github.com/CK42BB/open-chat.git
+cd ochat
 pnpm install
 pnpm build
-OCPC_PUBLIC_URL=http://localhost:8080 pnpm start
+OCHAT_PUBLIC_URL=http://localhost:8080 pnpm start
 ```
 
-Open http://localhost:8080. Data goes to `./data` by default; change it with `OCPC_DATA_DIR`.
+Open http://localhost:8080. Data goes to `./data` by default; change it with `OCHAT_DATA_DIR`.
 
 To load demo data:
 
@@ -107,25 +107,25 @@ See the [development guide](development.md).
 ## D. Bare metal with systemd
 
 ```sh
-sudo git clone https://github.com/CK42BB/opencorpochat.git /opt/opencorpochat
-cd /opt/opencorpochat
+sudo git clone https://github.com/CK42BB/open-chat.git /opt/ochat
+cd /opt/ochat
 sudo corepack enable
 pnpm install --frozen-lockfile && pnpm build
 
-sudo useradd --system --home /var/lib/opencorpochat --create-home ocpc
-sudo mkdir -p /etc/opencorpochat
-sudo cp deploy/compose/.env.example /etc/opencorpochat/env
-sudo nano /etc/opencorpochat/env    # set OCPC_PUBLIC_URL=https://chat.example.com
-sudo cp deploy/systemd/opencorpochat.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now opencorpochat
+sudo useradd --system --home /var/lib/ochat --create-home ochat
+sudo mkdir -p /etc/ochat
+sudo cp deploy/compose/.env.example /etc/ochat/env
+sudo nano /etc/ochat/env    # set OCHAT_PUBLIC_URL=https://chat.example.com
+sudo cp deploy/systemd/ochat.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now ochat
 ```
 
-Put a reverse proxy in front for HTTPS. [`deploy/nginx/opencorpochat.conf`](../deploy/nginx/opencorpochat.conf) is a ready-made nginx config; make sure WebSocket upgrades on `/api/v1/ws` are forwarded. Then set `OCPC_TRUST_PROXY=true`.
+Put a reverse proxy in front for HTTPS. [`deploy/nginx/ochat.conf`](../deploy/nginx/ochat.conf) is a ready-made nginx config; make sure WebSocket upgrades on `/api/v1/ws` are forwarded. Then set `OCHAT_TRUST_PROXY=true`.
 
 Run CLI commands as the service user:
 
 ```sh
-sudo -u ocpc OCPC_DATA_DIR=/var/lib/opencorpochat node /opt/opencorpochat/apps/server/dist/cli.js --version
+sudo -u ochat OCHAT_DATA_DIR=/var/lib/ochat node /opt/ochat/apps/server/dist/cli.js --version
 ```
 
 ---
@@ -143,12 +143,12 @@ sudo -u ocpc OCPC_DATA_DIR=/var/lib/opencorpochat node /opt/opencorpochat/apps/s
 | ☐   | Invite your team: create a reusable link or per-email invites                                                        | **Invite people** in the sidebar, or **Admin → Invites**              |
 | ☐   | Schedule nightly backups and copy them off the server                                                                | [Admin guide §9](admin-guide.md#9-backups-and-restore)                |
 | ☐   | Test a call between two different networks. If it fails, set up TURN                                                 | [Admin guide §11](admin-guide.md#11-calls-stun-turn-and-livekit)      |
-| ☐   | Subscribe to releases: **Watch → Custom → Releases** on GitHub                                                       | [Releases](https://github.com/CK42BB/opencorpochat/releases)          |
+| ☐   | Subscribe to releases: **Watch → Custom → Releases** on GitHub                                                       | [Releases](https://github.com/CK42BB/open-chat/releases)              |
 
-**Moving from another chat tool?** Open **Admin → Migrate** and upload a Slack-format workspace export, or a Microsoft Teams archive made with `ocpc collect-teams`. You get a preview before anything is imported. From the command line:
+**Moving from another chat tool?** Open **Admin → Migrate** and upload a Slack-format workspace export, or a Microsoft Teams archive made with `ochat collect-teams`. You get a preview before anything is imported. From the command line:
 
 ```sh
-docker exec -it ocpc ocpc import --in /data/export.zip
+docker exec -it ochat ochat import --in /data/export.zip
 ```
 
 Imported people get inactive accounts holding their history until they claim them. See [migration.md](migration.md) for the full guide, including Microsoft Teams.

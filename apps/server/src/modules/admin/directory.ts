@@ -14,7 +14,7 @@ import {
   UserGroupInput,
   type CustomEmoji,
   type UserGroup,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { openZip, ZipWriter } from '../../lib/zip.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
@@ -80,7 +80,7 @@ export function emojiNameFromFile(file: string): string | null {
 }
 
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = mkdtempSync(path.join(tmpdir(), 'ocpc-emoji-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'ochat-emoji-'));
   try {
     return await fn(dir);
   } finally {

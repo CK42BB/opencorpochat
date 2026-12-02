@@ -2,7 +2,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-const api = process.env.OCPC_DEV_API ?? 'http://localhost:8080';
+const api = process.env.OCHAT_DEV_API ?? 'http://localhost:8080';
 
 export default defineConfig({
   plugins: [react()],

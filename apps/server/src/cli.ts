@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
-// `ocpc` administration CLI. Run `ocpc help` for usage.
+// `ochat` administration CLI. Run `ochat help` for usage.
 import {
   copyFileSync,
   cpSync,
@@ -19,14 +19,14 @@ import {
   password as passwordSchema,
   username as usernameSchema,
   VERSION,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { generateVapidKeys, loadConfig } from './config.js';
 import { migrate, openDatabase, rebuildSearchIndex } from './db/index.js';
 import { hashPassword, randomToken } from './lib/crypto.js';
 
-const HELP = `OpenCorpoChat ${VERSION} — administration CLI
+const HELP = `OpenChat ${VERSION} — administration CLI
 
-Usage: ocpc <command> [options]
+Usage: ochat <command> [options]
 
 Commands:
   migrate                         Apply database migrations
@@ -44,8 +44,8 @@ Commands:
   collect-teams --out FILE.zip [--tenant T --client-id C] [--teams a,b]
          [--include-private-channels] [--include-chats] [--download-files] [--since YYYY-MM-DD]
                                   Collect Microsoft Teams data through Microsoft Graph into an
-                                  archive for "import". Secret: OCPC_GRAPH_CLIENT_SECRET, or a
-                                  token in OCPC_GRAPH_TOKEN. See docs/migration.md.
+                                  archive for "import". Secret: OCHAT_GRAPH_CLIENT_SECRET, or a
+                                  token in OCHAT_GRAPH_TOKEN. See docs/migration.md.
   seed-demo [--password P] [--force]
                                   Fill an EMPTY instance with a fictional demo company to explore
   generate-vapid                  Print a new VAPID key pair for Web Push
@@ -59,7 +59,7 @@ function fail(msg: string): never {
 
 async function withApp<T>(fn: (ctx: import('./context.js').Ctx) => Promise<T>) {
   const { buildApp } = await import('./app.js');
-  const config = loadConfig(process.env, { OCPC_LOG_LEVEL: 'warn' } as never);
+  const config = loadConfig(process.env, { OCHAT_LOG_LEVEL: 'warn' } as never);
   const built = await buildApp(config, { scheduler: false, logger: false });
   try {
     return await fn(built.ctx);
@@ -180,11 +180,11 @@ async function main() {
       const config = loadConfig();
       if (config.database.kind !== 'sqlite') {
         fail(
-          'For PostgreSQL use pg_dump for the database, and back up OCPC_DATA_DIR (and your S3 bucket) separately.',
+          'For PostgreSQL use pg_dump for the database, and back up OCHAT_DATA_DIR (and your S3 bucket) separately.',
         );
       }
       mkdirSync(out, { recursive: true });
-      const target = path.join(out, 'ocpc.db');
+      const target = path.join(out, 'ochat.db');
       if (existsSync(target)) fail(`${target} already exists`);
       const Sqlite = (await import('better-sqlite3')).default;
       const db = new Sqlite(config.database.file, { readonly: true });
@@ -218,7 +218,7 @@ async function main() {
       const info = JSON.parse(readFileSync(meta, 'utf8'));
       for (const suffix of ['', '-wal', '-shm'])
         rmSync(config.database.file + suffix, { force: true });
-      copyFileSync(path.join(input, 'ocpc.db'), config.database.file);
+      copyFileSync(path.join(input, 'ochat.db'), config.database.file);
       if (existsSync(path.join(input, 'files'))) {
         rmSync(config.filesDir, { recursive: true, force: true });
         cpSync(path.join(input, 'files'), config.filesDir, { recursive: true });
@@ -331,11 +331,11 @@ async function main() {
     case 'collect-teams': {
       const out = path.resolve(values.out ?? fail('Provide --out FILE.zip'));
       if (existsSync(out)) fail(`${out} already exists`);
-      const token = process.env.OCPC_GRAPH_TOKEN;
-      const clientSecret = process.env.OCPC_GRAPH_CLIENT_SECRET;
+      const token = process.env.OCHAT_GRAPH_TOKEN;
+      const clientSecret = process.env.OCHAT_GRAPH_CLIENT_SECRET;
       if (!token && !(values.tenant && values['client-id'] && clientSecret))
         fail(
-          'Provide --tenant and --client-id with the secret in OCPC_GRAPH_CLIENT_SECRET, or an access token in OCPC_GRAPH_TOKEN',
+          'Provide --tenant and --client-id with the secret in OCHAT_GRAPH_CLIENT_SECRET, or an access token in OCHAT_GRAPH_TOKEN',
         );
       const { collectTeams } = await import('./modules/migration/teams-collect.js');
       await collectTeams({

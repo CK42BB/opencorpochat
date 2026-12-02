@@ -7,7 +7,7 @@ import {
   type Message,
   type Poll,
   type ReactionSummary,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { bool, json } from '../../db/index.js';
 import type { ChannelsTable, FilesTable, MessagesTable } from '../../db/schema.js';

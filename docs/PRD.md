@@ -1,4 +1,4 @@
-# OpenCorpoChat — Product Requirements Document
+# OpenChat — Product Requirements Document
 
 |              |                                                                      |
 | ------------ | -------------------------------------------------------------------- |
@@ -23,7 +23,7 @@ Open-source alternatives do exist, but each has a cost:
 
 > **One container, one command, one afternoon — and a 200-person company has team chat with calls, threads, search, integrations and SSO that it owns forever.**
 
-OpenCorpoChat is a self-hosted team communication platform. It's built to be:
+OpenChat is a self-hosted team communication platform. It's built to be:
 
 1. **Complete for small orgs.** Everything a team under 200 people uses daily in commercial chat tools. No paid tier, no feature flags held back.
 2. **Trivial to operate.** A single process with SQLite works out of the box. PostgreSQL and S3 are optional upgrades, not prerequisites.
@@ -198,7 +198,7 @@ Priority key: **P0** = v1.0 launch blocker, **P1** = v1.x, **P2** = later / comm
 | A-6 | Legal hold (exempt users/channels from retention)                                                                                                  | P2  |
 | A-7 | Data-subject requests: export a user's data, erase a user                                                                                          | P1  |
 | A-8 | Usage stats dashboard (local only, no telemetry)                                                                                                   | P1  |
-| A-9 | Backup & restore commands (`ocpc backup`, `ocpc restore`)                                                                                          | P0  |
+| A-9 | Backup & restore commands (`ochat backup`, `ochat restore`)                                                                                        | P0  |
 
 ### 6.10 Clients
 
@@ -279,9 +279,9 @@ Single process. No Redis, broker, or search cluster. The realtime fan-out is in-
 ### 8.3 Repository layout
 
 ```
-opencorpochat/
+ochat/
 ├── apps/
-│   ├── server/          # Fastify API, WS gateway, jobs, CLI (ocpc)
+│   ├── server/          # Fastify API, WS gateway, jobs, CLI (ochat)
 │   └── web/             # React SPA / PWA
 ├── packages/
 │   └── shared/          # Zod schemas, event types, permission constants, utils
@@ -359,8 +359,8 @@ Client→server frames: `typing`, `presence.ping`, `call.signal`.
 
 Configuration is environment-variable-first and validated with Zod at boot, which fails fast with readable errors. Only a few settings are needed:
 
-- `OCPC_PUBLIC_URL` is required.
-- `OCPC_DATA_DIR` defaults to `./data`.
+- `OCHAT_PUBLIC_URL` is required.
+- `OCHAT_DATA_DIR` defaults to `./data`.
 - `DATABASE_URL` defaults to a SQLite file in the data dir.
 - Optional: `S3_*`, `SMTP_*`, `OIDC_*`, `TURN_*`, `LIVEKIT_*`, and `VAPID_*` (auto-generated and persisted if absent).
 
@@ -370,14 +370,14 @@ Org-level settings (name, invite policy, retention, 2FA requirement…) live in 
 
 | Path                                                                                         | Audience                         |
 | -------------------------------------------------------------------------------------------- | -------------------------------- |
-| `docker run -p 8080:8080 -v ocpc:/data ghcr.io/<org>/opencorpochat`                          | Fastest start                    |
+| `docker run -p 8080:8080 -v ochat:/data ghcr.io/<org>/ochat`                                 | Fastest start                    |
 | `deploy/compose/docker-compose.yml` — app + Caddy (auto-HTTPS)                               | Recommended small-org production |
 | `deploy/compose/docker-compose.full.yml` — app + Postgres + MinIO + coturn + LiveKit + Caddy | Larger orgs                      |
 | `pnpm install && pnpm build && node apps/server/dist/index.js`                               | Bare metal / forkers             |
 
 Built-in jobs (in-process scheduler) handle scheduled messages, reminders, email digests, retention purges, expired-status clearing, and session cleanup.
 
-`ocpc` CLI commands: `migrate`, `create-admin`, `reset-password`, `backup`, `restore`, `export`, `import` (alias `import-slack`), `collect-teams`, `generate-vapid`.
+`ochat` CLI commands: `migrate`, `create-admin`, `reset-password`, `backup`, `restore`, `export`, `import` (alias `import-slack`), `collect-teams`, `generate-vapid`.
 
 ## 10. Open-source standards & compliance checklist
 
@@ -430,5 +430,5 @@ Built-in jobs (in-process scheduler) handle scheduled messages, reminders, email
 ## 14. Open questions
 
 1. Should guests count toward any limits? (No limits exist — proposed: no.)
-2. ~~Container registry and GitHub org name~~ — resolved: `github.com/CK42BB/opencorpochat`, images on `ghcr.io/ck42bb/opencorpochat`.
+2. ~~Container registry and GitHub org name~~ — resolved: `github.com/CK42BB/open-chat`, images on `ghcr.io/ck42bb/ochat`.
 3. Translation platform (Weblate hosted for OSS is the leading candidate).

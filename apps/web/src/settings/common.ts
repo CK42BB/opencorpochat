@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { Me, UserPreferences } from '@ocpc/shared';
+import type { Me, UserPreferences } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { toastError, useStore } from '../lib/store';
 

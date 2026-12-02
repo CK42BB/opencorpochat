@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Fragment, useMemo, useState } from 'react';
-import { EMOJI, type CustomEmoji } from '@ocpc/shared';
+import { EMOJI, type CustomEmoji } from '@opensuite/chat-shared';
 import { useStore } from '../lib/store';
 import { useQuickReactions } from '../lib/reactions';
 import { t } from '../lib/i18n';
 import { Popover } from './ui';
 
-const RECENT_KEY = 'ocpc.recentEmoji';
+const RECENT_KEY = 'ochat.recentEmoji';
 export function recentEmoji(): string[] {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');

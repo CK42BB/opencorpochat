@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// `ocpc seed-demo`: fills an empty instance with a fictional company ("Brightfield Studio")
+// `ochat seed-demo`: fills an empty instance with a fictional company ("Brightfield Studio")
 // so people can explore the product, and so docs screenshots look realistic.
 // Every person, company and conversation here is invented.
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -124,7 +124,7 @@ const CHANNELS: ChannelSpec[] = [
         by: 'demo',
         ago: 3 * D,
         pin: true,
-        text: "🎉 **Welcome to our new home for team chat!**\n\nWe're now on OpenCorpoChat — self-hosted, so our conversations stay ours. A few tips:\n- Use **threads** to keep channels tidy\n- Press **Ctrl/⌘ + K** to jump anywhere\n- Set your status and notification schedule in Settings\n\nQuestions? Ask in #general.",
+        text: "🎉 **Welcome to our new home for team chat!**\n\nWe're now on OpenChat — self-hosted, so our conversations stay ours. A few tips:\n- Use **threads** to keep channels tidy\n- Press **Ctrl/⌘ + K** to jump anywhere\n- Set your status and notification schedule in Settings\n\nQuestions? Ask in #general.",
         react: {
           '🎉': ['maya', 'sam', 'priya', 'leo', 'ava', 'zara', 'ben'],
           '🙌': ['ines', 'noah', 'theo'],

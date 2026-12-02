@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hash, Lock } from 'lucide-react';
-import type { Channel } from '@ocpc/shared';
+import type { Channel } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { formatDateTime } from '../lib/format';

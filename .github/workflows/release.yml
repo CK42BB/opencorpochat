@@ -9,7 +9,10 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # The image is ochat. The same digest is also pushed under the pre-rename name, so existing
+  # installs pulling ghcr.io/ck42bb/opencorpochat keep getting updates.
+  IMAGE_NAME: ck42bb/ochat
+  LEGACY_IMAGE_NAME: ck42bb/opencorpochat
 
 jobs:
   release:
@@ -44,7 +47,9 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+            ${{ env.REGISTRY }}/${{ env.LEGACY_IMAGE_NAME }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

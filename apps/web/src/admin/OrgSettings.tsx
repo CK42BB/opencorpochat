@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
-import type { Channel, OrgSettings as Settings } from '@ocpc/shared';
+import type { Channel, OrgSettings as Settings } from '@opensuite/chat-shared';
 import { api, uploadFile } from '../lib/api';
 import { toast, toastError, useStore } from '../lib/store';
 import { t } from '../lib/i18n';
@@ -322,7 +322,7 @@ export function OrgSettings() {
             }
           />
           <span className="hint">
-            {t('Server limit: {n} MB (OCPC_MAX_UPLOAD_MB).', { n: server.maxUploadCapMb })}
+            {t('Server limit: {n} MB (OCHAT_MAX_UPLOAD_MB).', { n: server.maxUploadCapMb })}
           </span>
         </div>
         <div className="field">

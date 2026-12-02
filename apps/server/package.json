@@ -1,11 +1,12 @@
 {
-  "name": "@ocpc/server",
+  "name": "@opensuite/chat-server",
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
+    "ochat": "./dist/cli.js",
     "ocpc": "./dist/cli.js"
   },
   "scripts": {
@@ -22,7 +23,7 @@
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^10.1.12",
     "@fastify/websocket": "^11.3.7",
-    "@ocpc/shared": "workspace:*",
+    "@opensuite/chat-shared": "workspace:*",
     "better-sqlite3": "^13.2.0",
     "fastify": "^5.12.8",
     "kysely": "^0.29.9",

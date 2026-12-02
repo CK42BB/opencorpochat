@@ -53,7 +53,7 @@ importers:
       '@fastify/websocket':
         specifier: ^11.3.7
         version: 11.3.7
-      '@ocpc/shared':
+      '@opensuite/chat-shared':
         specifier: workspace:*
         version: link:../../packages/shared
       better-sqlite3:
@@ -109,7 +109,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@ocpc/shared':
+      '@opensuite/chat-shared':
         specifier: workspace:*
         version: link:../../packages/shared
       dompurify:

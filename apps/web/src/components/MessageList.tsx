@@ -3,7 +3,7 @@
 // bidirectional paging and "jump to message" highlighting.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
-import type { Message as Msg, MyChannel } from '@ocpc/shared';
+import type { Message as Msg, MyChannel } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { loadAround, loadLatest, loadNewer, loadOlder, toastError, useStore } from '../lib/store';
 import { formatDay, sameDay } from '../lib/format';
@@ -165,8 +165,8 @@ export function MessageList({
         );
       if (mine) useStore.setState({ editRequest: mine });
     };
-    window.addEventListener('ocpc:edit-last', onEditLast);
-    return () => window.removeEventListener('ocpc:edit-last', onEditLast);
+    window.addEventListener('ochat:edit-last', onEditLast);
+    return () => window.removeEventListener('ochat:edit-last', onEditLast);
   }, [ids, messages, meId, channel.id]);
 
   if (!list?.loaded) {

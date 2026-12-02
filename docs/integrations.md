@@ -13,20 +13,20 @@ Copy-paste recipes for connecting your tools. For the reference material, includ
 ## Post CI results from GitHub Actions
 
 1. **Create the webhook:** in the channel, go to **Settings → Integrations → Incoming webhooks → New webhook**, pick the channel, and copy the URL. It is shown only once.
-2. **Store it as a secret:** in GitHub, go to **Settings → Secrets → Actions** and add `OCPC_WEBHOOK_URL`.
+2. **Store it as a secret:** in GitHub, go to **Settings → Secrets → Actions** and add `OCHAT_WEBHOOK_URL`.
 3. **Add a final step to your workflow:**
 
 ```yaml
 - name: Notify chat
   if: always()
   env:
-    OCPC_WEBHOOK_URL: ${{ secrets.OCPC_WEBHOOK_URL }}
+    OCHAT_WEBHOOK_URL: ${{ secrets.OCHAT_WEBHOOK_URL }}
   run: |
     STATUS="${{ job.status }}"
     ICON=$([ "$STATUS" = "success" ] && echo "✅" || echo "❌")
     curl -sS -X POST -H 'content-type: application/json' \
       -d "{\"username\":\"CI\",\"text\":\"$ICON **${{ github.repository }}** \`${{ github.ref_name }}\` — $STATUS ([run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}))\"}" \
-      "$OCPC_WEBHOOK_URL"
+      "$OCHAT_WEBHOOK_URL"
 ```
 
 The `text` field supports Markdown, and `username` overrides the display name. Many tools that already support "Slack-compatible incoming webhooks" work unchanged, because the `{"text": "..."}` and `attachments[]` shape is accepted.
@@ -38,7 +38,7 @@ A cron job that checks a site and posts only when the check fails:
 ```sh
 */5 * * * * curl -fsS --max-time 10 https://example.com/health >/dev/null || \
   curl -sS -X POST -H 'content-type: application/json' \
-  -d '{"username":"Uptime","text":"🚨 example.com health check failed"}' "$OCPC_WEBHOOK_URL"
+  -d '{"username":"Uptime","text":"🚨 example.com health check failed"}' "$OCHAT_WEBHOOK_URL"
 ```
 
 ## Outgoing webhooks and signature verification
@@ -63,8 +63,8 @@ Admins can create an **outgoing webhook** (**Settings → Integrations**) with a
 To post a reply, respond with `{"text": "..."}`. Every request is signed:
 
 ```
-X-OCPC-Timestamp: 1767225600
-X-OCPC-Signature: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
+X-Suite-Timestamp: 1767225600
+X-Suite-Signature: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
 ```
 
 Verify the signature in Node:
@@ -95,7 +95,7 @@ def verify(secret: str, ts: str, raw_body: bytes, sig: str) -> bool:
 
 ## A custom slash command
 
-Admins register commands under **Settings → Integrations → Slash commands**, for example `/deploy` with URL `https://ops.example.com/ocpc`. The server POSTs:
+Admins register commands under **Settings → Integrations → Slash commands**, for example `/deploy` with URL `https://ops.example.com/ochat`. The server POSTs:
 
 ```json
 {
@@ -117,7 +117,7 @@ Your service replies with one of:
 [`examples/webhook-receiver.mjs`](../examples/webhook-receiver.mjs) is a complete, dependency-free receiver that verifies signatures and handles both slash commands and outgoing webhooks:
 
 ```sh
-OCPC_SECRET=<signing secret shown when you created the command> node examples/webhook-receiver.mjs
+OCHAT_SECRET=<signing secret shown when you created the command> node examples/webhook-receiver.mjs
 ```
 
 ## A bot that listens and replies
@@ -127,7 +127,7 @@ OCPC_SECRET=<signing secret shown when you created the command> node examples/we
 3. Run [`examples/bot.mjs`](../examples/bot.mjs). It connects to the realtime API and answers `!ping` with `pong`:
 
 ```sh
-OCPC_URL=https://chat.example.com OCPC_TOKEN=ocpc_… node examples/bot.mjs
+OCHAT_URL=https://chat.example.com OCHAT_TOKEN=ochat_… node examples/bot.mjs
 ```
 
 Bots authenticate the WebSocket with `?token=` or an `Authorization: Bearer` header. Messages they post show a **BOT** badge.
@@ -137,20 +137,20 @@ Bots authenticate the WebSocket with `?token=` or an `Authorization: Bearer` hea
 Create a token under **Settings → Integrations → Personal API tokens** and choose its scopes: `read`, `write`, and `admin` (admins only).
 
 ```sh
-export OCPC=https://chat.example.com TOKEN=ocpc_…
+export OCHAT=https://chat.example.com TOKEN=ochat_…
 
 # Who am I?
-curl -s -H "Authorization: Bearer $TOKEN" $OCPC/api/v1/me
+curl -s -H "Authorization: Bearer $TOKEN" $OCHAT/api/v1/me
 
 # List my channels (with unread counts)
-curl -s -H "Authorization: Bearer $TOKEN" $OCPC/api/v1/bootstrap | jq '.channels[] | {name, unreadCount}'
+curl -s -H "Authorization: Bearer $TOKEN" $OCHAT/api/v1/bootstrap | jq '.channels[] | {name, unreadCount}'
 
 # Post a message
 curl -s -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -d '{"body":"Weekly report is up 📈"}' $OCPC/api/v1/channels/<channelId>/messages
+  -d '{"body":"Weekly report is up 📈"}' $OCHAT/api/v1/channels/<channelId>/messages
 
 # Search
-curl -s -G -H "Authorization: Bearer $TOKEN" --data-urlencode 'q=invoice from:@sam' $OCPC/api/v1/search
+curl -s -G -H "Authorization: Bearer $TOKEN" --data-urlencode 'q=invoice from:@sam' $OCHAT/api/v1/search
 ```
 
 Tokens never need the CSRF header; that only applies to browser cookie sessions.
@@ -161,9 +161,9 @@ Every instance serves its OpenAPI 3.1 document at `/api/v1/openapi.json`:
 
 ```sh
 # TypeScript types
-npx openapi-typescript https://chat.example.com/api/v1/openapi.json -o ocpc-api.d.ts
+npx openapi-typescript https://chat.example.com/api/v1/openapi.json -o ochat-api.d.ts
 
 # Clients in other languages
 npx @openapitools/openapi-generator-cli generate \
-  -i https://chat.example.com/api/v1/openapi.json -g python -o ./ocpc-client
+  -i https://chat.example.com/api/v1/openapi.json -g python -o ./ochat-client
 ```

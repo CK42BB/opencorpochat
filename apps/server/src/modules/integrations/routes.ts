@@ -8,7 +8,7 @@ import {
   IncomingWebhookPayload,
   type ApiToken,
   type Webhook,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import type { ApiTokensTable, WebhooksTable } from '../../db/schema.js';
@@ -60,7 +60,7 @@ async function issueToken(
   scopes: string[],
   expiresInDays: number | null,
 ) {
-  const secret = `ocpc_${randomToken(32)}`;
+  const secret = `ochat_${randomToken(32)}`;
   const row: ApiTokensTable = {
     id: ulid(),
     user_id: userId,
@@ -75,12 +75,17 @@ async function issueToken(
   return toToken(row, secret);
 }
 
-/** Sign an outgoing request: X-OCPC-Signature = sha256=HMAC(secret, `${timestamp}.${body}`). */
+/** Sign an outgoing request: X-Suite-Signature = sha256=HMAC(secret, `${timestamp}.${body}`). */
 export function signatureHeaders(secret: string, body: unknown) {
   const ts = Math.floor(Date.now() / 1000).toString();
+  const signature = `sha256=${hmacSha256(secret, `${ts}.${JSON.stringify(body)}`)}`;
   return {
+    'x-suite-timestamp': ts,
+    'x-suite-signature': signature,
+    // The same values under the names used before the rename to OpenChat, so existing
+    // receivers keep verifying. To be removed in a future release (see CHANGELOG).
     'x-ocpc-timestamp': ts,
-    'x-ocpc-signature': `sha256=${hmacSha256(secret, `${ts}.${JSON.stringify(body)}`)}`,
+    'x-ocpc-signature': signature,
   };
 }
 

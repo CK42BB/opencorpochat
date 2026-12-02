@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react';
 import { Hash, Lock, UserPlus } from 'lucide-react';
-import type { MyChannel } from '@ocpc/shared';
+import type { MyChannel } from '@opensuite/chat-shared';
 import { channelTitle, displayName, isDm, useStore } from '../lib/store';
 import { formatDay } from '../lib/format';
 import { t } from '../lib/i18n';

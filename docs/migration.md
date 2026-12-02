@@ -1,6 +1,6 @@
 # Migrating from another chat tool
 
-OpenCorpoChat can bring over your history from a **Slack-format workspace export** or from **Microsoft Teams**. People keep their messages, threads, reactions and files, and each person claims their own account when they are ready.
+OpenChat can bring over your history from a **Slack-format workspace export** or from **Microsoft Teams**. People keep their messages, threads, reactions and files, and each person claims their own account when they are ready.
 
 The migration is built to be safe to run in an organization with legal, privacy or records obligations:
 
@@ -18,7 +18,7 @@ Only **owners** can run imports, since they can include private conversations.
 
 1. **Prepare.** Tell people about the move. If you import private channels or direct messages, check this with whoever handles privacy or legal matters in your organization. Check the retention setting in **Admin → Settings**: imported messages older than your retention period are deleted by the next retention run.
 2. **Export** from your current tool (see below).
-3. **Upload** the archive in **Admin → Migrate**, or run `ocpc import --in FILE --dry-run` on the server.
+3. **Upload** the archive in **Admin → Migrate**, or run `ochat import --in FILE --dry-run` on the server.
 4. **Review the preview and import.** Choose conversations, a date range, and whether to include private channels and direct messages.
 5. **Invite people.** In **Admin → Migrate**, choose **Send invites**. With email configured, everyone gets a personal link (valid for 14 days). Otherwise you get a list of links to share. With single sign-on, people can simply sign in.
 6. **Cut over.** On the switch-over day, export again and import the new archive. Only messages that are new since the first import are added.
@@ -30,11 +30,11 @@ A workspace owner or admin can export data from the workspace's settings (**Impo
 
 - A standard export contains **public channels** only.
 - Exports that include **private channels and direct messages** are only available on some plans, and may need approval from your Slack workspace owner. If your archive includes `groups.json`, `dms.json` or `mpims.json`, the preview lists those conversations.
-- **Files:** the export lists files with download links. With **Copy files** on, OpenCorpoChat downloads each file from Slack's file servers while importing (it contacts only those hosts). If a link has expired or needs a sign-in, the message keeps a link to the original file instead, and the report lists it.
+- **Files:** the export lists files with download links. With **Copy files** on, OpenChat downloads each file from Slack's file servers while importing (it contacts only those hosts). If a link has expired or needs a sign-in, the message keeps a link to the original file instead, and the report lists it.
 
 ## Collecting from Microsoft Teams
 
-Teams doesn't produce a ready-made export archive, so OpenCorpoChat includes a collector that reads your tenant through the publicly documented **Microsoft Graph API** and writes an archive. Collecting and importing are separate steps on purpose: you can review and keep the archive before anything is imported, and the import itself runs offline.
+Teams doesn't produce a ready-made export archive, so OpenChat includes a collector that reads your tenant through the publicly documented **Microsoft Graph API** and writes an archive. Collecting and importing are separate steps on purpose: you can review and keep the archive before anything is imported, and the import itself runs offline.
 
 ### 1. Register an app in Microsoft Entra ID
 
@@ -60,11 +60,11 @@ Microsoft treats some Teams message APIs as _protected APIs_ that need extra app
 Run this on the server (or anywhere with network access to Microsoft). Pass the secret through an environment variable so it doesn't end up in your shell history:
 
 ```bash
-export OCPC_GRAPH_CLIENT_SECRET='…'
-ocpc collect-teams --out teams.zip --tenant <tenant-id> --client-id <app-id>
+export OCHAT_GRAPH_CLIENT_SECRET='…'
+ochat collect-teams --out teams.zip --tenant <tenant-id> --client-id <app-id>
 ```
 
-In Docker, use `docker exec -it -e OCPC_GRAPH_CLIENT_SECRET ocpc ocpc collect-teams --out /data/teams.zip …`.
+In Docker, use `docker exec -it -e OCHAT_GRAPH_CLIENT_SECRET ochat ochat collect-teams --out /data/teams.zip …`.
 
 Options:
 
@@ -77,11 +77,11 @@ Options:
 | `--download-files`           | Copy files shared in messages (from SharePoint/OneDrive). Otherwise links are kept. |
 | `--max-file-mb 100`          | Skip files larger than this.                                                        |
 
-Instead of an app secret, you can provide a Graph access token in `OCPC_GRAPH_TOKEN`. The collector sends credentials only to `graph.microsoft.com` and `login.microsoftonline.com`. It waits and retries automatically when Microsoft asks it to slow down. Anything it couldn't read is listed as a warning, both in its output and in the archive.
+Instead of an app secret, you can provide a Graph access token in `OCHAT_GRAPH_TOKEN`. The collector sends credentials only to `graph.microsoft.com` and `login.microsoftonline.com`. It waits and retries automatically when Microsoft asks it to slow down. Anything it couldn't read is listed as a warning, both in its output and in the archive.
 
-The archive contains unmodified Graph JSON plus `ocpc-teams-manifest.json`, which records when the archive was collected, with which options, and the SHA-256 of every file in it. Upload it in **Admin → Migrate** like a Slack export.
+The archive contains unmodified Graph JSON plus `ochat-teams-manifest.json`, which records when the archive was collected, with which options, and the SHA-256 of every file in it. Upload it in **Admin → Migrate** like a Slack export.
 
-### How Teams maps to OpenCorpoChat
+### How Teams maps to OpenChat
 
 - Each team's **General** channel becomes a channel named after the team, for example `#product`. Other channels become `#team-channel`, for example `#product-design`.
 - Private and shared channels become **private channels** with the same members.
@@ -91,16 +91,16 @@ The archive contains unmodified Graph JSON plus `ocpc-teams-manifest.json`, whic
 
 ## Importing from the command line
 
-For archives too large to upload (over `OCPC_MAX_IMPORT_MB`, 2048 MB by default), or for scripting:
+For archives too large to upload (over `OCHAT_MAX_IMPORT_MB`, 2048 MB by default), or for scripting:
 
 ```bash
-ocpc import --in export.zip --dry-run     # preview only
-ocpc import --in export.zip               # public channels
-ocpc import --in export.zip --include-private --include-dms --acknowledge-private
-ocpc import --in export.zip --channels general,design --since 2023-01-01 --no-files
+ochat import --in export.zip --dry-run     # preview only
+ochat import --in export.zip               # public channels
+ochat import --in export.zip --include-private --include-dms --acknowledge-private
+ochat import --in export.zip --channels general,design --since 2023-01-01 --no-files
 ```
 
-`--in` also accepts an unzipped folder. Command-line imports appear in **Admin → Migrate** and the audit log like any other import. Use **Undo import** there to reverse one. `ocpc import-slack` still works as an alias.
+`--in` also accepts an unzipped folder. Command-line imports appear in **Admin → Migrate** and the audit log like any other import. Use **Undo import** there to reverse one. `ochat import-slack` still works as an alias.
 
 ## What happens to people
 
@@ -119,8 +119,8 @@ With **Merge into existing channels with the same name** (on by default), histor
 
 ## Limits
 
-- ZIP archives must be smaller than 4 GB. For bigger exports, unzip them and import the folder with `ocpc import --in FOLDER`.
+- ZIP archives must be smaller than 4 GB. For bigger exports, unzip them and import the folder with `ochat import --in FOLDER`.
 - Message bodies longer than 40,000 characters are truncated (the report lists them).
-- Behind nginx, raise `client_max_body_size` for `/api/v1/admin/imports` (see `deploy/nginx/opencorpochat.conf`) or use the command line.
+- Behind nginx, raise `client_max_body_size` for `/api/v1/admin/imports` (see `deploy/nginx/ochat.conf`) or use the command line.
 
-"Slack" and "Microsoft Teams" are trademarks of their respective owners. They are used here only to describe compatibility. OpenCorpoChat is not affiliated with either company.
+"Slack" and "Microsoft Teams" are trademarks of their respective owners. They are used here only to describe compatibility. OpenChat is not affiliated with either company.

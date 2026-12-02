@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Active calls live in memory: they are inherently tied to live WebSocket connections.
-import type { CallInfo } from '@ocpc/shared';
+import type { CallInfo } from '@opensuite/chat-shared';
 
 const calls = new Map<string, CallInfo>(); // by channelId
 

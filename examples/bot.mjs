@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A tiny bot that listens on the realtime API and answers "!ping" with "pong".
-// Usage: OCPC_URL=https://chat.example.com OCPC_TOKEN=ocpc_xxx node examples/bot.mjs
+// Usage: OCHAT_URL=https://chat.example.com OCHAT_TOKEN=ochat_xxx node examples/bot.mjs
 // Requires Node 22+ (global WebSocket and fetch).
-const base = process.env.OCPC_URL ?? 'http://localhost:8080';
-const token = process.env.OCPC_TOKEN;
-if (!token) throw new Error('Set OCPC_TOKEN to a bot token');
+const base = process.env.OCHAT_URL ?? 'http://localhost:8080';
+const token = process.env.OCHAT_TOKEN;
+if (!token) throw new Error('Set OCHAT_TOKEN to a bot token');
 
 const api = (path, init = {}) =>
   fetch(`${base}/api/v1${path}`, {

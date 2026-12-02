@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { Presence, User } from '@ocpc/shared';
+import type { Presence, User } from '@opensuite/chat-shared';
 import { useStore } from '../lib/store';
 import { t } from '../lib/i18n';
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Decides who gets notified about a new message, records activity entries, and
 // delivers Web Push. Email digests are sent by the scheduler (see jobs/).
-import { matchesKeyword, type Notification } from '@ocpc/shared';
+import { matchesKeyword, type Notification } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { bool } from '../../db/index.js';
 import type { NotificationsTable, UsersTable } from '../../db/schema.js';

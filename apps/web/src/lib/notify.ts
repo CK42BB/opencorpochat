@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Desktop notifications, Web Push subscription, tab title/badge and sounds.
-import type { Notification as Note } from '@ocpc/shared';
+import type { Notification as Note } from '@opensuite/chat-shared';
 import { api } from './api';
 import { channelTitle, displayName, useStore } from './store';
 
@@ -10,7 +10,7 @@ export async function registerServiceWorker() {
     const reg = await navigator.serviceWorker.register('/sw.js');
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type === 'navigate' && typeof e.data.url === 'string') {
-        window.dispatchEvent(new CustomEvent('ocpc:navigate', { detail: e.data.url }));
+        window.dispatchEvent(new CustomEvent('ochat:navigate', { detail: e.data.url }));
       }
     });
     return reg;
@@ -92,7 +92,7 @@ export function showDesktopNotification(n: Note, navigate: (url: string) => void
     ? `/c/${n.channelId}${n.messageId ? `#${n.messageId}` : ''}`
     : '/activity';
   try {
-    const note = new Notification(title || s.info?.orgName || 'OpenCorpoChat', {
+    const note = new Notification(title || s.info?.orgName || 'OpenChat', {
       body: n.text,
       tag: n.id,
       icon: '/icon-192.png',
@@ -123,7 +123,7 @@ export function syncTitle() {
       ? channelTitle(active, s.me?.id)
       : `#${active.name}`
     : '';
-  const org = s.info?.orgName ?? 'OpenCorpoChat';
+  const org = s.info?.orgName ?? 'OpenChat';
   document.title = `${mentions ? `(${mentions}) ` : unread ? '• ' : ''}${name ? `${name} – ` : ''}${org}`;
   const nav = navigator as Navigator & {
     setAppBadge?: (n?: number) => Promise<void>;

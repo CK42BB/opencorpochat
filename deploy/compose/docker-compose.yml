@@ -1,21 +1,23 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Recommended setup for most small organizations:
-# OpenCorpoChat (SQLite + local files) behind Caddy with automatic HTTPS.
+# OpenChat (SQLite + local files) behind Caddy with automatic HTTPS.
 #
-#   cp .env.example .env   # then edit OCPC_DOMAIN
+#   cp .env.example .env   # then edit OCHAT_DOMAIN
 #   docker compose up -d
 #
+# Compose project, volume, database and bucket names predate the rename to OpenChat.
+# Keep them: changing any of them would detach an existing installation's data.
 name: opencorpochat
 
 services:
   app:
-    image: ghcr.io/ck42bb/opencorpochat:latest
-    container_name: ocpc
+    image: ghcr.io/ck42bb/ochat:latest
+    container_name: ochat
     restart: unless-stopped
     env_file: .env
     environment:
-      OCPC_PUBLIC_URL: https://${OCPC_DOMAIN}
-      OCPC_TRUST_PROXY: 'true'
+      OCHAT_PUBLIC_URL: https://${OCHAT_DOMAIN:-${OCPC_DOMAIN}}
+      OCHAT_TRUST_PROXY: 'true'
     ports:
       # Built-in STUN server so calls can connect across home/office NATs.
       # Open 3478/udp in your firewall. For very restrictive networks add TURN
@@ -33,13 +35,14 @@ services:
       - '443:443'
       - '443:443/udp'
     environment:
-      OCPC_DOMAIN: ${OCPC_DOMAIN}
+      OCHAT_DOMAIN: ${OCHAT_DOMAIN:-${OCPC_DOMAIN}}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
 
 volumes:
+  # Named before the rename to OpenChat. Keep this key: renaming it would detach existing data.
   ocpc-data:
   caddy-data:
   caddy-config:

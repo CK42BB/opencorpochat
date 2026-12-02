@@ -111,7 +111,7 @@ beforeAll(async () => {
       .where('role', '=', 'owner')
       .executeTakeFirstOrThrow()
   ).id;
-  work = mkdtempSync(path.join(tmpdir(), 'ocpc-mig-'));
+  work = mkdtempSync(path.join(tmpdir(), 'ochat-mig-'));
 });
 afterAll(async () => {
   await srv.close();
@@ -369,7 +369,7 @@ describe('Slack import', () => {
       );
     for (const f of walk(dir)) await z.add(`export/${f}`, readFileSync(path.join(dir, f)));
     await z.close();
-    const boundary = '----ocpcmig';
+    const boundary = '----ochatmig';
     const payload = Buffer.concat([
       Buffer.from(
         `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="export.zip"\r\nContent-Type: application/zip\r\n\r\n`,

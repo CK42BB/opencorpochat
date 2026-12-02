@@ -11,7 +11,7 @@ import {
   type MyChannel,
   type NotifyLevel,
   type User,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, displayName, isDm, toast, toastError, useStore } from '../lib/store';
 import { formatBytes, formatDateTime, formatDay } from '../lib/format';

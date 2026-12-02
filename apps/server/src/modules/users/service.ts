@@ -5,7 +5,7 @@ import {
   type Role,
   type User,
   type UserPreferences,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { bool, json } from '../../db/index.js';
 import type { UsersTable } from '../../db/schema.js';
@@ -104,7 +104,7 @@ export async function isUsernameTaken(ctx: Ctx, username: string, exceptId?: str
   );
 }
 
-const RESERVED = new Set(['channel', 'here', 'everyone', 'admin', 'system', 'ocpc']);
+const RESERVED = new Set(['channel', 'here', 'everyone', 'admin', 'system', 'ochat']);
 
 export interface NewUser {
   email: string;

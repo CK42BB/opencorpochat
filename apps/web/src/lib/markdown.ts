@@ -20,7 +20,7 @@ import csharp from 'highlight.js/lib/languages/csharp';
 import php from 'highlight.js/lib/languages/php';
 import ruby from 'highlight.js/lib/languages/ruby';
 import diff from 'highlight.js/lib/languages/diff';
-import type { CustomEmoji, User, UserGroup } from '@ocpc/shared';
+import type { CustomEmoji, User, UserGroup } from '@opensuite/chat-shared';
 
 for (const [name, lang] of Object.entries({
   bash,

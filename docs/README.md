@@ -1,4 +1,4 @@
-# OpenCorpoChat documentation
+# OpenChat documentation
 
 Pick the section that matches what you're trying to do.
 

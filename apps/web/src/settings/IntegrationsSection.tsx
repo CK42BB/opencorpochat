@@ -2,7 +2,7 @@
 // Personal API tokens, webhooks, and (for admins) bots and custom slash commands.
 import { useEffect, useState } from 'react';
 import { Bot, Copy, KeyRound, Plus, Terminal, Trash2, Webhook as WebhookIcon } from 'lucide-react';
-import type { ApiToken, SlashCommand, User, Webhook } from '@ocpc/shared';
+import type { ApiToken, SlashCommand, User, Webhook } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, isDm, toast, toastError, useStore } from '../lib/store';
 import { formatDateTime, formatRelative } from '../lib/format';
@@ -480,12 +480,12 @@ function WebhooksCard() {
               <Secret label={t('Signing secret')} value={created.secret} />
               <p className="small">
                 {t(
-                  'Each request carries the headers X-OCPC-Timestamp and X-OCPC-Signature. Verify the signature as:',
+                  'Each request carries the headers X-Suite-Timestamp and X-Suite-Signature. Verify the signature as:',
                 )}
               </p>
               <Code>
                 {
-                  'X-OCPC-Signature = "sha256=" + hex(HMAC_SHA256(secret, X-OCPC-Timestamp + "." + rawBody))'
+                  'X-Suite-Signature = "sha256=" + hex(HMAC_SHA256(secret, X-Suite-Timestamp + "." + rawBody))'
                 }
               </Code>
               <p className="small">
@@ -824,7 +824,7 @@ function SlashCommandsCard() {
             label={t('Signing secret')}
             value={created.secret}
             hint={t(
-              'Requests are signed with X-OCPC-Timestamp and X-OCPC-Signature, like outgoing webhooks.',
+              'Requests are signed with X-Suite-Timestamp and X-Suite-Signature, like outgoing webhooks.',
             )}
           />
           <div className="label">{t('Your service receives (POST, JSON)')}</div>

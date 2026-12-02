@@ -2,7 +2,7 @@
 // Profile, account (password, 2FA, sessions), notifications and display preferences.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BellOff, Monitor, Trash2, Upload, X } from 'lucide-react';
-import type { Me, Session } from '@ocpc/shared';
+import type { Me, Session } from '@opensuite/chat-shared';
 import { api, imageSize, uploadFile } from '../lib/api';
 import { toast, toastError, useStore } from '../lib/store';
 import { enableNotifications, notificationPermission } from '../lib/notify';
@@ -11,7 +11,7 @@ import { t } from '../lib/i18n';
 import { Avatar, confirmDialog, Spinner } from '../components/ui';
 import { TwoFactorSetup } from './TwoFactorSetup';
 import { ReactionSetEditor } from '../components/ReactionSetEditor';
-import { DEFAULT_QUICK_REACTIONS } from '@ocpc/shared';
+import { DEFAULT_QUICK_REACTIONS } from '@opensuite/chat-shared';
 import { describeUserAgent, savePrefs } from './common';
 
 function timezones(): string[] {

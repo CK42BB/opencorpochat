@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Call lifecycle: join/leave, media toggles and wiring of realtime signaling events.
 // UI components call these functions; they hold no WebRTC logic themselves.
-import type { CallInfo, CallSignal, IceServer } from '@ocpc/shared';
+import type { CallInfo, CallSignal, IceServer } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import { toast, toastError, useStore } from '../lib/store';
@@ -19,7 +19,7 @@ interface JoinResponse {
 let transport: CallTransport | null = null;
 
 // Console helper for troubleshooting calls (see docs/admin-guide.md → Troubleshooting).
-(globalThis as { ocpcCallDebug?: () => Promise<unknown> }).ocpcCallDebug = async () => ({
+(globalThis as { ochatCallDebug?: () => Promise<unknown> }).ochatCallDebug = async () => ({
   state: {
     ...useCallStore.getState(),
     localStream: undefined,
@@ -216,7 +216,7 @@ export function installCallListeners() {
   if (installed) return;
   installed = true;
 
-  window.addEventListener('ocpc:call-signal', (e) => {
+  window.addEventListener('ochat:call-signal', (e) => {
     const d = (
       e as CustomEvent<{
         callId: string;
@@ -229,7 +229,7 @@ export function installCallListeners() {
     transport.handleSignal(d.fromConnectionId, d.fromUserId, d.signal);
   });
 
-  window.addEventListener('ocpc:call-updated', (e) => {
+  window.addEventListener('ochat:call-updated', (e) => {
     const d = (e as CustomEvent<{ call: CallInfo | null; channelId: string }>).detail;
     const s = useCallStore.getState();
     if (d.channelId !== s.channelId || s.status === 'idle' || joining) return;
@@ -247,7 +247,7 @@ export function installCallListeners() {
     transport?.onParticipants(d.call);
   });
 
-  window.addEventListener('ocpc:start-call', (e) => startCall((e as CustomEvent<string>).detail));
+  window.addEventListener('ochat:start-call', (e) => startCall((e as CustomEvent<string>).detail));
 
   // Leave cleanly when the page goes away (fetch keepalive survives unload; sendBeacon can't set the CSRF header).
   window.addEventListener('pagehide', () => {
@@ -258,7 +258,7 @@ export function installCallListeners() {
       method: 'POST',
       keepalive: true,
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-OCPC-CSRF': '1' },
+      headers: { 'Content-Type': 'application/json', 'X-Suite-CSRF': '1' },
       body: JSON.stringify({ connectionId }),
     }).catch(() => {});
   });

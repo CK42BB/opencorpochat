@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { PushSubscriptionInput } from '@ocpc/shared';
+import { PushSubscriptionInput } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { ulid } from '../../lib/ids.js';
 import { route } from '../../lib/route.js';

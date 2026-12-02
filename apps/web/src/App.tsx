@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import type { Notification as Note, ServerInfo } from '@ocpc/shared';
+import type { Notification as Note, ServerInfo } from '@opensuite/chat-shared';
 import { api, setUnauthorizedHandler } from './lib/api';
 import { loadBootstrap, useStore } from './lib/store';
 import { connect, disconnect } from './lib/realtime';
@@ -47,7 +47,7 @@ function Home() {
   const { flat } = useSidebarOrder();
   let last: string | null = null;
   try {
-    last = localStorage.getItem('ocpc.lastChannel');
+    last = localStorage.getItem('ochat.lastChannel');
   } catch {
     /* ignore */
   }
@@ -88,15 +88,15 @@ function Shell() {
     const onNav = (e: Event) => navigate((e as CustomEvent<string>).detail);
     const toggle = () => setNavOpen((v) => !v);
     const close = () => setNavOpen(false);
-    window.addEventListener('ocpc:notification', onNote);
-    window.addEventListener('ocpc:navigate', onNav);
-    window.addEventListener('ocpc:toggle-nav', toggle);
-    window.addEventListener('ocpc:close-nav', close);
+    window.addEventListener('ochat:notification', onNote);
+    window.addEventListener('ochat:navigate', onNav);
+    window.addEventListener('ochat:toggle-nav', toggle);
+    window.addEventListener('ochat:close-nav', close);
     return () => {
-      window.removeEventListener('ocpc:notification', onNote);
-      window.removeEventListener('ocpc:navigate', onNav);
-      window.removeEventListener('ocpc:toggle-nav', toggle);
-      window.removeEventListener('ocpc:close-nav', close);
+      window.removeEventListener('ochat:notification', onNote);
+      window.removeEventListener('ochat:navigate', onNav);
+      window.removeEventListener('ochat:toggle-nav', toggle);
+      window.removeEventListener('ochat:close-nav', close);
     };
   }, [navigate]);
 

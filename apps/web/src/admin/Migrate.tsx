@@ -106,7 +106,7 @@ function upload(file: File, onProgress: (f: number) => void) {
   return new Promise<ImportRun>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/v1/admin/imports');
-    xhr.setRequestHeader('X-OCPC-CSRF', '1');
+    xhr.setRequestHeader('X-Suite-CSRF', '1');
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     xhr.onload = () => {
       let data: { message?: string; error?: string } = {};
@@ -202,7 +202,7 @@ export function Migrate() {
           <li>
             <strong>{t('Export your data.')}</strong>{' '}
             {t(
-              'From Slack: a workspace owner downloads a data export (a ZIP file). From Microsoft Teams: run "ocpc collect-teams" on this server, which reads your tenant through the Microsoft Graph API and writes an archive.',
+              'From Slack: a workspace owner downloads a data export (a ZIP file). From Microsoft Teams: run "ochat collect-teams" on this server, which reads your tenant through the Microsoft Graph API and writes an archive.',
             )}
           </li>
           <li>
@@ -258,7 +258,7 @@ export function Migrate() {
           )}
         </div>
         <p className="faint small" style={{ marginBottom: 0 }}>
-          {t('For very large archives, run "ocpc import --in FILE" on the server instead.')}
+          {t('For very large archives, run "ochat import --in FILE" on the server instead.')}
         </p>
       </div>
 

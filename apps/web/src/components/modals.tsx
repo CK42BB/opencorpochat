@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hash, Lock, Search, X } from 'lucide-react';
-import type { Invite, Message, MyChannel } from '@ocpc/shared';
+import type { Invite, Message, MyChannel } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, displayName, isDm, toast, toastError, useStore } from '../lib/store';
 import { t } from '../lib/i18n';

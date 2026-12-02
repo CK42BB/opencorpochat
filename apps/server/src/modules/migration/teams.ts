@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Reader for Microsoft Teams archives made by `ocpc collect-teams` (teams-collect.ts).
+// Reader for Microsoft Teams archives made by `ochat collect-teams` (teams-collect.ts).
 // The archive holds unmodified JSON from the publicly documented Microsoft Graph API
 // (team, channel, chat, conversationMember, chatMessage and user resources), so it can
 // be inspected and kept as a record of exactly what was collected.
@@ -14,11 +14,11 @@ import type {
   SourceUser,
 } from './model.js';
 
-export const TEAMS_MANIFEST = 'ocpc-teams-manifest.json';
-export const TEAMS_FORMAT = 'ocpc-teams-archive';
+export const TEAMS_MANIFEST = 'ochat-teams-manifest.json';
+export const TEAMS_FORMAT = 'ochat-teams-archive';
 
 export interface TeamsManifest {
-  format: typeof TEAMS_FORMAT;
+  format: typeof TEAMS_FORMAT | 'ocpc-teams-archive';
   version: 1;
   tenantId: string | null;
   collectedAt: string;
@@ -112,7 +112,8 @@ export function readTeams(a: Archive): MigrationSource {
   const prefix = a.files.find((f) => f.endsWith(TEAMS_MANIFEST))!.slice(0, -TEAMS_MANIFEST.length);
   const p = (n: string) => `${prefix}${n}`;
   const manifest = a.json<TeamsManifest>(p(TEAMS_MANIFEST));
-  if (manifest.format !== TEAMS_FORMAT || manifest.version !== 1)
+  // Archives made by the collector before the rename say 'ocpc-teams-archive'.
+  if (![TEAMS_FORMAT, 'ocpc-teams-archive'].includes(manifest.format) || manifest.version !== 1)
     throw new Error('Unsupported Teams archive version');
   const warnings = [...(manifest.warnings ?? [])];
   const content: ContentIndex = a.has(p('content/index.json'))

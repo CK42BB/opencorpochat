@@ -3,7 +3,7 @@
 // or when the person turned autoplay off).
 import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
-import type { Gif } from '@ocpc/shared';
+import type { Gif } from '@opensuite/chat-shared';
 import { useAutoplayGifs } from '../lib/reactions';
 import { t } from '../lib/i18n';
 

@@ -13,7 +13,7 @@ export interface TestServer extends BuiltApp {
 /** On Postgres, give every test server its own fresh database so test files can run in parallel. */
 async function isolatedPostgres(baseUrl: string) {
   const pg = (await import('pg')).default;
-  const name = `ocpc_test_${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
+  const name = `ochat_test_${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
   const admin = new pg.Client({ connectionString: baseUrl });
   await admin.connect();
   await admin.query(`CREATE DATABASE ${name}`);
@@ -32,16 +32,16 @@ async function isolatedPostgres(baseUrl: string) {
 }
 
 export async function startTestServer(env: Record<string, string> = {}): Promise<TestServer> {
-  const dir = mkdtempSync(path.join(tmpdir(), 'ocpc-test-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'ochat-test-'));
   const pgdb =
-    process.env.DATABASE_URL && !process.env.OCPC_TEST_SHARED_DB
+    process.env.DATABASE_URL && !process.env.OCHAT_TEST_SHARED_DB
       ? await isolatedPostgres(process.env.DATABASE_URL)
       : null;
   const config = loadConfig({
     NODE_ENV: 'test',
-    OCPC_DATA_DIR: dir,
-    OCPC_PUBLIC_URL: 'http://localhost:8080',
-    OCPC_LOG_LEVEL: 'silent',
+    OCHAT_DATA_DIR: dir,
+    OCHAT_PUBLIC_URL: 'http://localhost:8080',
+    OCHAT_LOG_LEVEL: 'silent',
     // Allow running the suite against Postgres in CI.
     ...(process.env.DATABASE_URL ? { DATABASE_URL: pgdb?.url ?? process.env.DATABASE_URL } : {}),
     ...(process.env.DATABASE_POOL_MAX ? { DATABASE_POOL_MAX: process.env.DATABASE_POOL_MAX } : {}),
@@ -72,7 +72,7 @@ export class Client {
       payload: body === undefined ? undefined : (body as object),
       headers: {
         ...(this.cookie ? { cookie: this.cookie } : {}),
-        ...(method !== 'GET' ? { 'x-ocpc-csrf': '1' } : {}),
+        ...(method !== 'GET' ? { 'x-suite-csrf': '1' } : {}),
         ...headers,
       },
     });
@@ -80,7 +80,7 @@ export class Client {
     const cookies = Array.isArray(set) ? set : set ? [set] : [];
     for (const c of cookies) {
       const [pair] = c.split(';');
-      if (pair?.startsWith('ocpc_session=')) this.cookie = pair.endsWith('=') ? '' : pair;
+      if (pair?.startsWith('ochat_session=')) this.cookie = pair.endsWith('=') ? '' : pair;
     }
     let json: any;
     try {

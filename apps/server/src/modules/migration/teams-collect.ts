@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Collects Microsoft Teams data through the publicly documented Microsoft Graph API and
-// writes it, unmodified, into a ZIP archive that `ocpc import` (or the admin console)
+// writes it, unmodified, into a ZIP archive that `ochat import` (or the admin console)
 // can import. Collecting and importing are separate steps on purpose: the archive can be
 // reviewed, checksummed and retained before anything is imported, and the import itself
 // runs offline. See docs/migration.md for the app registration and permissions it needs.
 import { createHash } from 'node:crypto';
-import { VERSION } from '@ocpc/shared';
+import { VERSION } from '@opensuite/chat-shared';
 import { ZipWriter } from '../../lib/zip.js';
 import {
   TEAMS_FORMAT,
@@ -334,7 +334,7 @@ export async function collectTeams(o: CollectOptions) {
     version: 1,
     tenantId: o.tenantId ?? null,
     collectedAt: new Date().toISOString(),
-    collector: `OpenCorpoChat ${VERSION}`,
+    collector: `OpenChat ${VERSION}`,
     options: {
       teams: o.teams ?? [],
       includePrivateChannels: !!o.includePrivateChannels,
