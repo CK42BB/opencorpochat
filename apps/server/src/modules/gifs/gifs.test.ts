@@ -82,7 +82,7 @@ let alice: Client;
 let general: any;
 
 beforeAll(async () => {
-  srv = await startTestServer({ OCPC_GIPHY_API_URL: apiUrl, OCPC_TENOR_API_URL: apiUrl });
+  srv = await startTestServer({ OCHAT_GIPHY_API_URL: apiUrl, OCHAT_TENOR_API_URL: apiUrl });
   owner = await setupOrg(srv);
   ({ client: alice } = await invite(owner, srv, 'alice'));
   general = (await owner.get('/bootstrap')).body.channels.find((c: any) => c.name === 'general');
@@ -94,7 +94,7 @@ beforeEach(() => {
 });
 
 async function upload(c: Client, name: string, mime: string, data: Buffer) {
-  const boundary = '----ocpcgif';
+  const boundary = '----ochatgif';
   const payload = Buffer.concat([
     Buffer.from(
       `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: ${mime}\r\n\r\n`,
@@ -248,7 +248,7 @@ describe('GIF search', () => {
     const sent = requests.find((u) => u.pathname === '/v2/search')!;
     expect(sent.searchParams.get('key')).toBe('tenor-key');
     expect(sent.searchParams.get('contentfilter')).toBe('high');
-    expect(sent.searchParams.get('client_key')).toBe('opencorpochat');
+    expect(sent.searchParams.get('client_key')).toBe('ochat');
     const msg = await alice.post(`/channels/${general.id}/messages`, {
       body: '',
       gif: { source: 'tenor', id: 't9' },
@@ -378,7 +378,7 @@ describe('reactions', () => {
 describe('emoji packs', () => {
   let dir: string;
   beforeAll(() => {
-    dir = mkdtempSync(path.join(tmpdir(), 'ocpc-pack-'));
+    dir = mkdtempSync(path.join(tmpdir(), 'ochat-pack-'));
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

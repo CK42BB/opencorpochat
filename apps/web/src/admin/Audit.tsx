@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useState } from 'react';
-import type { AuditEntry } from '@ocpc/shared';
+import type { AuditEntry } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toastError, useStore } from '../lib/store';
 import { formatDateTime } from '../lib/format';

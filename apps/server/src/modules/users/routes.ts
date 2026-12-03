@@ -6,7 +6,7 @@ import {
   UpdateProfileInput,
   UpdateStatusInput,
   type User,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { badRequest, notFound } from '../../lib/errors.js';
 import { route } from '../../lib/route.js';

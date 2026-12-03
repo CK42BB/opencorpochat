@@ -80,7 +80,7 @@ export function migrationRoutes(app: FastifyInstance, ctx: Ctx) {
     method: 'POST',
     url: '/admin/imports',
     summary:
-      'Upload an export archive (multipart/form-data, field "file"): a Slack-format export ZIP or a Teams archive from "ocpc collect-teams". Returns the analysis.',
+      'Upload an export archive (multipart/form-data, field "file"): a Slack-format export ZIP or a Teams archive from "ochat collect-teams". Returns the analysis.',
     tags: ['admin'],
     auth: 'owner',
     rateLimit: { max: 10, timeWindow: '1 minute' },
@@ -100,7 +100,7 @@ export function migrationRoutes(app: FastifyInstance, ctx: Ctx) {
       if (part.file.truncated) {
         rmSync(file, { force: true });
         throw tooLarge(
-          `Archives must be smaller than ${ctx.config.maxImportMb} MB. Use "ocpc import" on the server for larger ones.`,
+          `Archives must be smaller than ${ctx.config.maxImportMb} MB. Use "ochat import" on the server for larger ones.`,
         );
       }
       const fileName = (part.filename || 'export.zip').replace(/[\\/\0\r\n]/g, '_').slice(0, 200);
@@ -298,9 +298,9 @@ export function migrationRoutes(app: FastifyInstance, ctx: Ctx) {
         .orderBy('created_at')
         .execute();
       reply.header('Content-Type', 'application/json');
-      reply.header('Content-Disposition', `attachment; filename="ocpc-import-${row.id}.json"`);
+      reply.header('Content-Disposition', `attachment; filename="ochat-import-${row.id}.json"`);
       return {
-        format: 'ocpc-import-report',
+        format: 'ochat-import-report',
         version: 1,
         import: toImport(row, true),
         auditTrail: audits.map((a) => ({ ...a, metadata: JSON.parse(a.metadata) as unknown })),

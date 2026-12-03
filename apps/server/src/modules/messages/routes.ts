@@ -13,7 +13,7 @@ import {
   VoteInput,
   type Actor,
   type Message,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import type { MessagesTable, UsersTable } from '../../db/schema.js';

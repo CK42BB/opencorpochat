@@ -27,22 +27,22 @@ const EnvSchema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().default(8080),
   HOST: z.string().default('0.0.0.0'),
-  OCPC_PUBLIC_URL: opt,
-  OCPC_DATA_DIR: z.string().default('./data'),
+  OCHAT_PUBLIC_URL: opt,
+  OCHAT_DATA_DIR: z.string().default('./data'),
   DATABASE_URL: opt,
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
-  OCPC_SECRET: opt,
-  OCPC_SOURCE_URL: z.string().default('https://github.com/CK42BB/opencorpochat'),
-  OCPC_LOG_LEVEL: z.string().default('info'),
-  OCPC_MAX_UPLOAD_MB: z.coerce.number().int().positive().default(100),
-  OCPC_MAX_IMPORT_MB: z.coerce.number().int().positive().max(4096).default(2048),
-  OCPC_TRUST_PROXY: bool,
-  OCPC_GIPHY_API_KEY: opt,
-  OCPC_TENOR_API_KEY: opt,
-  OCPC_GIPHY_API_URL: z.string().url().default('https://api.giphy.com'),
-  OCPC_TENOR_API_URL: z.string().url().default('https://tenor.googleapis.com'),
-  OCPC_WEB_DIR: opt,
-  OCPC_WEB_DIST: opt,
+  OCHAT_SECRET: opt,
+  OCHAT_SOURCE_URL: z.string().default('https://github.com/CK42BB/open-chat'),
+  OCHAT_LOG_LEVEL: z.string().default('info'),
+  OCHAT_MAX_UPLOAD_MB: z.coerce.number().int().positive().default(100),
+  OCHAT_MAX_IMPORT_MB: z.coerce.number().int().positive().max(4096).default(2048),
+  OCHAT_TRUST_PROXY: bool,
+  OCHAT_GIPHY_API_KEY: opt,
+  OCHAT_TENOR_API_KEY: opt,
+  OCHAT_GIPHY_API_URL: z.string().url().default('https://api.giphy.com'),
+  OCHAT_TENOR_API_URL: z.string().url().default('https://tenor.googleapis.com'),
+  OCHAT_WEB_DIR: opt,
+  OCHAT_WEB_DIST: opt,
 
   S3_ENDPOINT: opt,
   S3_REGION: z.string().default('us-east-1'),
@@ -67,8 +67,8 @@ const EnvSchema = z.object({
   TURN_URLS: list,
   TURN_SECRET: opt,
   STUN_URLS: list,
-  OCPC_STUN_PORT: z.coerce.number().int().min(0).max(65535).default(3478),
-  OCPC_STUN_HOST: opt,
+  OCHAT_STUN_PORT: z.coerce.number().int().min(0).max(65535).default(3478),
+  OCHAT_STUN_HOST: opt,
 
   LIVEKIT_URL: opt,
   LIVEKIT_API_KEY: opt,
@@ -82,6 +82,8 @@ const EnvSchema = z.object({
 export type Env = z.infer<typeof EnvSchema>;
 
 export interface Config {
+  /** Old `OCPC_*` variables still in use (warned about at start-up). */
+  deprecatedEnv: string[];
   env: Env;
   production: boolean;
   port: number;
@@ -149,26 +151,63 @@ function persisted(dataDir: string, name: string, make: () => string): string {
   }
 }
 
+/** Variable prefix before the rename from OpenCorpoChat to OpenChat. */
+export const LEGACY_ENV_PREFIX = 'OCPC_';
+export const ENV_PREFIX = 'OCHAT_';
+
+/**
+ * Old `OCPC_*` variables keep working: each fills in its `OCHAT_*` name when that isn't set.
+ * Returns the old names that were used, so the server can warn once at start-up.
+ */
+export function withLegacyEnv(source: NodeJS.ProcessEnv): {
+  env: NodeJS.ProcessEnv;
+  deprecated: string[];
+} {
+  const env = { ...source };
+  const deprecated: string[] = [];
+  for (const [key, value] of Object.entries(source)) {
+    if (!key.startsWith(LEGACY_ENV_PREFIX) || value === undefined) continue;
+    const name = ENV_PREFIX + key.slice(LEGACY_ENV_PREFIX.length);
+    if (env[name] === undefined) env[name] = value;
+    else if (env[name] !== value)
+      console.warn(`[ochat] ${key} and ${name} are both set and differ; using ${name}.`);
+    deprecated.push(key);
+  }
+  return { env, deprecated };
+}
+
+/**
+ * The SQLite file is `ochat.db`. Installs from before the rename have `ocpc.db`: keep using it
+ * (never rename automatically; `ochat backup` and `restore` move data safely).
+ */
+export function sqliteFile(dataDir: string) {
+  const current = path.join(dataDir, 'ochat.db');
+  const legacy = path.join(dataDir, 'ocpc.db');
+  return !existsSync(current) && existsSync(legacy) ? legacy : current;
+}
+
 export function loadConfig(
   source: NodeJS.ProcessEnv = process.env,
   overrides: Partial<Env> = {},
 ): Config {
-  const parsed = EnvSchema.safeParse({ ...source, ...overrides });
+  const { env: withLegacy, deprecated } = withLegacyEnv(source);
+  const parsed = EnvSchema.safeParse({ ...withLegacy, ...overrides });
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid configuration:\n${lines.join('\n')}`);
   }
   const env = parsed.data;
   const production = env.NODE_ENV === 'production';
-  const dataDir = path.resolve(env.OCPC_DATA_DIR);
+  const dataDir = path.resolve(env.OCHAT_DATA_DIR);
   mkdirSync(dataDir, { recursive: true });
   const filesDir = path.join(dataDir, 'files');
   mkdirSync(filesDir, { recursive: true });
 
-  const publicUrl = (env.OCPC_PUBLIC_URL ?? `http://localhost:${env.PORT}`).replace(/\/+$/, '');
-  if (production && !env.OCPC_PUBLIC_URL) {
+  const publicUrl = (env.OCHAT_PUBLIC_URL ?? `http://localhost:${env.PORT}`).replace(/\/+$/, '');
+  if (production && !env.OCHAT_PUBLIC_URL) {
     console.warn(
-      '[ocpc] OCPC_PUBLIC_URL is not set; links in emails and SSO redirects will use ' + publicUrl,
+      '[ochat] OCHAT_PUBLIC_URL is not set; links in emails and SSO redirects will use ' +
+        publicUrl,
     );
   }
 
@@ -178,11 +217,11 @@ export function loadConfig(
       ? { kind: 'postgres', url: dbUrl, poolMax: env.DATABASE_POOL_MAX }
       : {
           kind: 'sqlite',
-          file: dbUrl ? dbUrl.replace(/^sqlite:(\/\/)?/, '') : path.join(dataDir, 'ocpc.db'),
+          file: dbUrl ? dbUrl.replace(/^sqlite:(\/\/)?/, '') : sqliteFile(dataDir),
         };
 
   const secret =
-    env.OCPC_SECRET ??
+    env.OCHAT_SECRET ??
     persisted(dataDir, 'secret.key', () => randomBytes(32).toString('base64url'));
 
   // VAPID keys for Web Push: from env, or generated once and persisted in the data dir.
@@ -199,13 +238,14 @@ export function loadConfig(
     env.VAPID_SUBJECT ?? (publicUrl.startsWith('https://') ? publicUrl : 'mailto:admin@localhost');
 
   const webDirCandidates = [
-    env.OCPC_WEB_DIST,
-    env.OCPC_WEB_DIR,
+    env.OCHAT_WEB_DIST,
+    env.OCHAT_WEB_DIR,
     path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../web/dist'),
   ].filter(Boolean) as string[];
   const webDir = webDirCandidates.find((d) => existsSync(path.join(d, 'index.html'))) ?? null;
 
   return {
+    deprecatedEnv: deprecated,
     env,
     production,
     port: env.PORT,
@@ -216,17 +256,17 @@ export function loadConfig(
     filesDir,
     database,
     secret,
-    sourceUrl: env.OCPC_SOURCE_URL,
-    logLevel: env.OCPC_LOG_LEVEL,
-    maxUploadMb: env.OCPC_MAX_UPLOAD_MB,
-    maxImportMb: env.OCPC_MAX_IMPORT_MB,
+    sourceUrl: env.OCHAT_SOURCE_URL,
+    logLevel: env.OCHAT_LOG_LEVEL,
+    maxUploadMb: env.OCHAT_MAX_UPLOAD_MB,
+    maxImportMb: env.OCHAT_MAX_IMPORT_MB,
     gifs: {
-      giphyKey: env.OCPC_GIPHY_API_KEY,
-      tenorKey: env.OCPC_TENOR_API_KEY,
-      giphyApiUrl: env.OCPC_GIPHY_API_URL.replace(/\/+$/, ''),
-      tenorApiUrl: env.OCPC_TENOR_API_URL.replace(/\/+$/, ''),
+      giphyKey: env.OCHAT_GIPHY_API_KEY,
+      tenorKey: env.OCHAT_TENOR_API_KEY,
+      giphyApiUrl: env.OCHAT_GIPHY_API_URL.replace(/\/+$/, ''),
+      tenorApiUrl: env.OCHAT_TENOR_API_URL.replace(/\/+$/, ''),
     },
-    trustProxy: env.OCPC_TRUST_PROXY,
+    trustProxy: env.OCHAT_TRUST_PROXY,
     webDir,
     s3: env.S3_BUCKET
       ? {
@@ -241,7 +281,7 @@ export function loadConfig(
     smtp: env.SMTP_URL
       ? {
           url: env.SMTP_URL,
-          from: env.SMTP_FROM ?? `OpenCorpoChat <no-reply@${new URL(publicUrl).hostname}>`,
+          from: env.SMTP_FROM ?? `OpenChat <no-reply@${new URL(publicUrl).hostname}>`,
         }
       : null,
     oidc:
@@ -256,7 +296,7 @@ export function loadConfig(
           }
         : null,
     turn: { urls: env.TURN_URLS, secret: env.TURN_SECRET, stunUrls: env.STUN_URLS },
-    stun: { port: env.OCPC_STUN_PORT, host: env.OCPC_STUN_HOST ?? new URL(publicUrl).hostname },
+    stun: { port: env.OCHAT_STUN_PORT, host: env.OCHAT_STUN_HOST ?? new URL(publicUrl).hostname },
     livekit:
       env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET
         ? { url: env.LIVEKIT_URL, apiKey: env.LIVEKIT_API_KEY, apiSecret: env.LIVEKIT_API_SECRET }

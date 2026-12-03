@@ -56,7 +56,7 @@ const pages = {
         <div class="bg" style="background-image:url(${art('bg-hero')})"></div>
         <div class="scrim" style="background:linear-gradient(90deg, rgba(14,11,40,.92) 0%, rgba(14,11,40,.6) 45%, rgba(14,11,40,0) 75%)"></div>
         <div style="position:absolute;left:96px;top:110px;width:620px">
-          <div class="brand" style="font-size:26px;margin-bottom:56px"><img src="${logo}" width="44" height="44">OpenCorpoChat</div>
+          <div class="brand" style="font-size:26px;margin-bottom:56px"><img src="${logo}" width="44" height="44">OpenChat</div>
           <div class="eyebrow" style="font-size:15px;margin-bottom:26px">✦ Free &amp; open source · AGPL-3.0</div>
           <h1 style="font-size:84px;margin-bottom:26px">Team chat<br><span class="grad">you own.</span></h1>
           <p class="sub" style="font-size:24px;margin-bottom:38px">Channels, threads, calls, search and SSO for teams up to 200 people. Self-hosted in one container. No per-seat fees.</p>
@@ -76,7 +76,7 @@ const pages = {
         <div class="bg" style="background-image:url(${art('bg-hero')})"></div>
         <div class="scrim" style="background:linear-gradient(90deg, rgba(14,11,40,.94) 0%, rgba(14,11,40,.55) 55%, rgba(14,11,40,.1) 100%)"></div>
         <div style="position:absolute;left:72px;top:72px;width:560px">
-          <div class="brand" style="font-size:24px;margin-bottom:40px"><img src="${logo}" width="40" height="40">OpenCorpoChat</div>
+          <div class="brand" style="font-size:24px;margin-bottom:40px"><img src="${logo}" width="40" height="40">OpenChat</div>
           <h1 style="font-size:66px;margin-bottom:22px">Team chat<br><span class="grad">you own.</span></h1>
           <p class="sub" style="font-size:21px;margin-bottom:30px">Open-source, self-hosted chat, calls and search for teams up to 200. No per-seat fees.</p>
           <div class="chips" style="font-size:15px"><span class="chip">AGPL-3.0</span><span class="chip">One container</span><span class="chip">SQLite or Postgres</span></div>
@@ -165,7 +165,7 @@ for (const f of FEATURES) {
         <div class="bg" style="background-image:url(${art(f.bg)})"></div>
         <div class="scrim" style="background:${f.dark ? 'linear-gradient(90deg, rgba(10,8,32,.88) 0%, rgba(10,8,32,.55) 50%, rgba(10,8,32,.15) 100%)' : 'linear-gradient(90deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.4) 55%, rgba(255,255,255,0) 100%)'}"></div>
         <div style="position:absolute;left:64px;top:70px;width:440px">
-          <div class="brand" style="font-size:19px;margin-bottom:34px;color:${textColor}"><img src="${logo}" width="34" height="34">OpenCorpoChat</div>
+          <div class="brand" style="font-size:19px;margin-bottom:34px;color:${textColor}"><img src="${logo}" width="34" height="34">OpenChat</div>
           <div class="eyebrow" style="font-size:13px;margin-bottom:20px;${f.dark ? '' : 'background:rgba(74,58,255,.1);border-color:rgba(74,58,255,.25);color:#4a3aff'}">${f.eyebrow}</div>
           <h2 style="font-size:48px;margin-bottom:30px">${f.title}</h2>
           <ul class="points" style="font-size:18px">${f.points.map((p) => `<li style="color:${subColor}">${p}</li>`).join('')}</ul>
@@ -183,7 +183,7 @@ pages['cost'] = {
       <div class="bg" style="background-image:url(${art('bg-hero')});transform:scaleX(-1)"></div>
       <div class="scrim" style="background:rgba(12,9,36,.55)"></div>
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px">
-        <div class="brand" style="font-size:20px;margin-bottom:36px"><img src="${logo}" width="36" height="36">OpenCorpoChat</div>
+        <div class="brand" style="font-size:20px;margin-bottom:36px"><img src="${logo}" width="36" height="36">OpenChat</div>
         <h2 style="font-size:120px;margin-bottom:12px"><span class="grad">$0</span> per seat.</h2>
         <p class="sub" style="font-size:28px;max-width:820px;margin-bottom:36px">Every feature for every person — threads, calls, search, SSO, audit log. Run it on a small VPS or the server in your closet.</p>
         <div class="chips" style="font-size:17px;justify-content:center"><span class="chip">No user limits</span><span class="chip">No history limits</span><span class="chip">No telemetry</span><span class="chip">Export anytime</span></div>

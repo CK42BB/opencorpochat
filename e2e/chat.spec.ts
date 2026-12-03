@@ -77,7 +77,7 @@ test.describe.serial('two people chatting', () => {
     const invite = await owner.evaluate(async () => {
       const r = await fetch('/api/v1/invites', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-ocpc-csrf': '1' },
+        headers: { 'content-type': 'application/json', 'x-suite-csrf': '1' },
         body: '{}',
       });
       return (await r.json()).link as string;
@@ -120,7 +120,7 @@ test.describe.serial('two people chatting', () => {
     await owner.evaluate(async () => {
       const users = await (await fetch('/api/v1/users')).json();
       const max = users.find((u: { username: string }) => u.username === 'max');
-      const headers = { 'content-type': 'application/json', 'x-ocpc-csrf': '1' };
+      const headers = { 'content-type': 'application/json', 'x-suite-csrf': '1' };
       const dm = await (
         await fetch('/api/v1/dms', {
           method: 'POST',
@@ -161,7 +161,7 @@ test.describe.serial('two people chatting', () => {
     };
     const dbg = (p: Page) =>
       p.evaluate(() =>
-        (globalThis as unknown as { ocpcCallDebug: () => Promise<unknown> }).ocpcCallDebug(),
+        (globalThis as unknown as { ochatCallDebug: () => Promise<unknown> }).ochatCallDebug(),
       ) as Promise<Dbg>;
     for (const p of [owner, member]) {
       await expect(p.locator('.call-window')).toBeVisible();

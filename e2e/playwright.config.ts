@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const PORT = 18_080;
-const dataDir = mkdtempSync(path.join(tmpdir(), 'ocpc-e2e-'));
+const dataDir = mkdtempSync(path.join(tmpdir(), 'ochat-e2e-'));
 
 export default defineConfig({
   testDir: '.',
@@ -39,11 +39,11 @@ export default defineConfig({
     stdout: process.env.E2E_DEBUG ? 'pipe' : 'ignore',
     env: {
       PORT: String(PORT),
-      OCPC_DATA_DIR: dataDir,
-      OCPC_PUBLIC_URL: `http://localhost:${PORT}`,
-      OCPC_LOG_LEVEL: process.env.E2E_DEBUG ? 'info' : 'warn',
+      OCHAT_DATA_DIR: dataDir,
+      OCHAT_PUBLIC_URL: `http://localhost:${PORT}`,
+      OCHAT_LOG_LEVEL: process.env.E2E_DEBUG ? 'info' : 'warn',
       NODE_ENV: 'test',
-      OCPC_STUN_PORT: '13478',
+      OCHAT_STUN_PORT: '13478',
     },
   },
 });

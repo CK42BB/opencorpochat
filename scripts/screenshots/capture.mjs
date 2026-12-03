@@ -17,14 +17,14 @@ mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function startServer(port, { seed }) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'ocpc-shots-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'ochat-shots-'));
   const env = {
     ...process.env,
-    OCPC_DATA_DIR: dir,
+    OCHAT_DATA_DIR: dir,
     PORT: String(port),
-    OCPC_PUBLIC_URL: `http://localhost:${port}`,
-    OCPC_LOG_LEVEL: 'warn',
-    OCPC_STUN_PORT: '0',
+    OCHAT_PUBLIC_URL: `http://localhost:${port}`,
+    OCHAT_LOG_LEVEL: 'warn',
+    OCHAT_STUN_PORT: '0',
   };
   if (seed)
     execFileSync('node', [CLI, 'seed-demo', '--password', PASSWORD], { env, stdio: 'inherit' });
@@ -143,13 +143,13 @@ async function main() {
     await ctx.addInitScript(camInit, { img: cam ? camData(cam) : null });
     const r = await ctx.request.post('/api/v1/auth/login', {
       data: { login: username, password: PASSWORD },
-      headers: { 'x-ocpc-csrf': '1' },
+      headers: { 'x-suite-csrf': '1' },
     });
     if (!r.ok()) throw new Error(`login ${username} failed`);
     if (theme)
       await ctx.request.patch('/api/v1/me/preferences', {
         data: { theme },
-        headers: { 'x-ocpc-csrf': '1' },
+        headers: { 'x-suite-csrf': '1' },
       });
     const page = await ctx.newPage();
     return { ctx, page };

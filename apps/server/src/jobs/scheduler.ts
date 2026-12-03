@@ -4,7 +4,7 @@ import type { Ctx } from '../context.js';
 import { DAY, nowIso } from '../lib/time.js';
 import { ulidFloor } from '../lib/ids.js';
 import { createMessage } from '../modules/messages/service.js';
-import { canPostInChannel } from '@ocpc/shared';
+import { canPostInChannel } from '@opensuite/chat-shared';
 import { recordNotification } from '../modules/notifications/service.js';
 import { sendDigests } from '../modules/notifications/email.js';
 import { publishUser } from '../modules/users/service.js';

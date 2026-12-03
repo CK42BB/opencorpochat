@@ -9,7 +9,7 @@ Everything the web client does goes through the same public API, so anything a p
 
 | Client        | How                                                                                                                                         |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web app       | Session cookie `ocpc_session`. Cookie-authenticated requests other than `GET` must include the header `X-OCPC-CSRF: 1`.                     |
+| Web app       | Session cookie `ochat_session`. Cookie-authenticated requests other than `GET` must include the header `X-Suite-CSRF: 1`.                   |
 | Scripts, bots | `Authorization: Bearer <token>`. Create a personal token under **Settings → Integrations**, or a bot (admins) whose token posts as the bot. |
 
 Tokens carry scopes:
@@ -19,7 +19,7 @@ Tokens carry scopes:
 - `admin` is required for admin endpoints and can only be issued to admins.
 
 ```sh
-TOKEN=ocpc_xxx
+TOKEN=ochat_xxx
 curl -H "Authorization: Bearer $TOKEN" https://chat.example.com/api/v1/me
 curl -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
   -d '{"body":"Deploy finished :rocket:"}' \
@@ -53,8 +53,8 @@ The webhook accepts `text` (Markdown), an optional `username` that overrides the
 The server sends a JSON `POST` to your URL and signs each request:
 
 ```
-X-OCPC-Timestamp: 1767225600
-X-OCPC-Signature: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
+X-Suite-Timestamp: 1767225600
+X-Suite-Signature: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
 ```
 
 Verify the signature and reject timestamps older than about 5 minutes. A minimal verifier is in [`examples/webhook-receiver.mjs`](../../examples/webhook-receiver.mjs).

@@ -43,7 +43,7 @@ export function stunResponse(msg: Buffer, address: string, port: number): Buffer
     const key = Buffer.concat([Buffer.from([0x21, 0x12, 0xa4, 0x42]), txId]);
     for (let i = 0; i < 16; i++) attr[8 + i] = ip[i]! ^ key[i]!;
   }
-  const sw = Buffer.from('OpenCorpoChat');
+  const sw = Buffer.from('OpenChat');
   const swAttr = Buffer.alloc(4 + Math.ceil(sw.length / 4) * 4);
   swAttr.writeUInt16BE(SOFTWARE, 0);
   swAttr.writeUInt16BE(sw.length, 2);

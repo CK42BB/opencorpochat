@@ -3,7 +3,7 @@
 // own GIF library, and add to the library.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Upload } from 'lucide-react';
-import type { Gif, GifLibraryItem, GifSearchResult, GifSource } from '@ocpc/shared';
+import type { Gif, GifLibraryItem, GifSearchResult, GifSource } from '@opensuite/chat-shared';
 import { api, imageSize, uploadFile } from '../lib/api';
 import { toast, toastError, useStore } from '../lib/store';
 import { useAutoplayGifs } from '../lib/reactions';

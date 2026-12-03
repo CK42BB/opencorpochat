@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { USERNAME_RE, type UserGroup } from '@ocpc/shared';
+import { USERNAME_RE, type UserGroup } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { t, plural } from '../lib/i18n';

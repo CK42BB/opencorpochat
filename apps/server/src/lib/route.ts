@@ -3,7 +3,7 @@
 // so every endpoint is documented automatically and enforces the same rules.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z, type ZodType } from 'zod';
-import type { ApiScope, Role } from '@ocpc/shared';
+import type { ApiScope, Role } from '@opensuite/chat-shared';
 import type { Ctx } from '../context.js';
 import type { UsersTable } from '../db/schema.js';
 import { badRequest, forbidden, unauthorized } from './errors.js';

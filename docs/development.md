@@ -7,14 +7,14 @@ This guide gets you from `git clone` to shipping a change. It assumes you know T
 Requirements: **Node.js ≥ 22.12**, **pnpm 10** (`corepack enable`), and a C/C++ toolchain for the SQLite driver if no prebuilt binary matches your platform (Xcode CLT on macOS; `python3 make g++` on Linux).
 
 ```sh
-git clone https://github.com/CK42BB/opencorpochat.git
-cd opencorpochat
+git clone https://github.com/CK42BB/open-chat.git
+cd ochat
 pnpm install
 pnpm dev            # shared (watch) + API on :8080 + web on http://localhost:5173
 pnpm cli seed-demo  # optional: fill an empty dev database with a demo company
 ```
 
-Vite proxies `/api` (including the WebSocket) from `:5173` to `:8080`. Dev data lives in `apps/server/data/` (`OCPC_DATA_DIR`). Delete it to start over.
+Vite proxies `/api` (including the WebSocket) from `:5173` to `:8080`. Dev data lives in `apps/server/data/` (`OCHAT_DATA_DIR`). Delete it to start over.
 
 | Command                                        | What it does                                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ Vite proxies `/api` (including the WebSocket) from `:5173` to `:8080`. Dev data 
 | `pnpm e2e`                                     | Playwright end-to-end tests. Run `pnpm build` first; the first time, also run `pnpm exec playwright install chromium` |
 | `pnpm typecheck` / `pnpm lint` / `pnpm format` | Type checking, ESLint, Prettier                                                                                       |
 | `pnpm licenses:check`                          | Fail if any production dependency has an AGPL-incompatible license                                                    |
-| `pnpm cli <command>`                           | The `ocpc` admin CLI, run from source                                                                                 |
+| `pnpm cli <command>`                           | The `ochat` admin CLI, run from source                                                                                |
 
 ## Monorepo tour
 
@@ -38,7 +38,7 @@ packages/shared/src/      Shared by server and web: the contract
   mentions.ts, search.ts, emoji.ts
 
 apps/server/src/
-  index.ts / cli.ts       Server entry point / `ocpc` CLI
+  index.ts / cli.ts       Server entry point / `ochat` CLI
   app.ts                  Fastify assembly: plugins, security headers, module registration
   config.ts               Every environment variable, validated with Zod
   context.ts              The Ctx object passed to all modules (db, hub, storage, settings…)
@@ -76,13 +76,13 @@ route(app, ctx, {
   summary: 'Post a message',           // → OpenAPI
   tags: ['messages'],
   auth: 'user',                         // 'none' | 'optional' | 'user' | 'member' | 'admin' | 'owner'
-  body: PostMessageInput,               // Zod schema from @ocpc/shared → validation + OpenAPI
+  body: PostMessageInput,               // Zod schema from @opensuite/chat-shared → validation + OpenAPI
   rateLimit: { max: 60, timeWindow: '1 minute' },
   handler: async ({ user, params, body }) => { ... return result; },
 });
 ```
 
-1. An `onRequest` hook in `app.ts` resolves the caller from the session cookie or `Authorization: Bearer`. Cookie-based writes must also carry the `X-OCPC-CSRF: 1` header.
+1. An `onRequest` hook in `app.ts` resolves the caller from the session cookie or `Authorization: Bearer`. Cookie-based writes must also carry the `X-Suite-CSRF: 1` header.
 2. `route()` checks the auth level and the token scope (`read` for GET, `write` for everything else).
 3. `route()` validates `body` and `query` with Zod and returns readable `400` errors.
 4. Your handler runs. Return a value for JSON, or nothing for `204`. Throw `HttpError`s from `lib/errors.ts` (`notFound()`, `forbidden()`…).
@@ -120,12 +120,12 @@ Portable conventions, so the same SQL runs on both:
 
 ## Testing
 
-| Layer                                                                        | Where                                                           | Run                                                         |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| Pure logic (permissions, parsers, crypto, QR, STUN)                          | `*.test.ts` next to the code                                    | `pnpm test`                                                 |
-| Server integration: real Fastify app, real SQLite, `app.inject` + `injectWS` | `apps/server/src/app.test.ts`, helpers in `src/test/helpers.ts` | `pnpm --filter @ocpc/server test`                           |
-| Same tests against PostgreSQL                                                | —                                                               | `DATABASE_URL=postgres://… pnpm --filter @ocpc/server test` |
-| End to end: two real browsers chatting and calling                           | `e2e/chat.spec.ts`                                              | `pnpm build && pnpm e2e`                                    |
+| Layer                                                                        | Where                                                           | Run                                                                   |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Pure logic (permissions, parsers, crypto, QR, STUN)                          | `*.test.ts` next to the code                                    | `pnpm test`                                                           |
+| Server integration: real Fastify app, real SQLite, `app.inject` + `injectWS` | `apps/server/src/app.test.ts`, helpers in `src/test/helpers.ts` | `pnpm --filter @opensuite/chat-server test`                           |
+| Same tests against PostgreSQL                                                | —                                                               | `DATABASE_URL=postgres://… pnpm --filter @opensuite/chat-server test` |
+| End to end: two real browsers chatting and calling                           | `e2e/chat.spec.ts`                                              | `pnpm build && pnpm e2e`                                              |
 
 CI runs all of these, plus the PostgreSQL job and the e2e suite on Linux. On macOS, headless Chromium has no working audio stack, so the e2e call test simulates "no microphone" there and verifies signaling and video.
 
@@ -158,11 +158,11 @@ Run `pnpm typecheck && pnpm lint && pnpm test`, then commit with `git commit -s`
 
 ## Debugging
 
-| Want to…                        | Do                                                                                                                                                                                                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| See every request               | `OCPC_LOG_LEVEL=debug pnpm dev`                                                                                                                                                                                                                                                          |
-| Inspect a call                  | Run `ocpcCallDebug()` in the browser console during a call: peer, ICE and candidate states                                                                                                                                                                                               |
-| Inspect realtime traffic        | DevTools → Network → WS → `/api/v1/ws` → Messages                                                                                                                                                                                                                                        |
-| Read the API                    | Open `/api/v1/openapi.json` in any OpenAPI viewer                                                                                                                                                                                                                                        |
-| Reset dev data                  | Stop the server and delete `apps/server/data/`                                                                                                                                                                                                                                           |
-| Test on Postgres without Docker | Any local Postgres works: `DATABASE_URL=postgres://user:pass@localhost:5432/ocpc`. Each test server creates and drops its own temporary database, so the user needs `CREATEDB`. If you can't grant it, set `OCPC_TEST_SHARED_DB=1` and use `--no-file-parallelism` on an empty database. |
+| Want to…                        | Do                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| See every request               | `OCHAT_LOG_LEVEL=debug pnpm dev`                                                                                                                                                                                                                                                           |
+| Inspect a call                  | Run `ochatCallDebug()` in the browser console during a call: peer, ICE and candidate states                                                                                                                                                                                                |
+| Inspect realtime traffic        | DevTools → Network → WS → `/api/v1/ws` → Messages                                                                                                                                                                                                                                          |
+| Read the API                    | Open `/api/v1/openapi.json` in any OpenAPI viewer                                                                                                                                                                                                                                          |
+| Reset dev data                  | Stop the server and delete `apps/server/data/`                                                                                                                                                                                                                                             |
+| Test on Postgres without Docker | Any local Postgres works: `DATABASE_URL=postgres://user:pass@localhost:5432/ochat`. Each test server creates and drops its own temporary database, so the user needs `CREATEDB`. If you can't grant it, set `OCHAT_TEST_SHARED_DB=1` and use `--no-file-parallelism` on an empty database. |

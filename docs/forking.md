@@ -1,6 +1,6 @@
 # Forking & rebranding
 
-OpenCorpoChat is meant to be forked. You might run it for your company with your own name and colors, sell hosting or support to clients, or take it in a new direction. This page shows exactly what to change and what the license asks of you.
+OpenChat is meant to be forked. You might run it for your company with your own name and colors, sell hosting or support to clients, or take it in a new direction. This page shows exactly what to change and what the license asks of you.
 
 > This page explains the license in plain language. It isn't legal advice; the [LICENSE](../LICENSE) is what counts.
 
@@ -10,7 +10,7 @@ OpenCorpoChat is meant to be forked. You might run it for your company with your
 # On GitHub: Fork → your-org/yourchat
 git clone https://github.com/your-org/yourchat.git
 cd yourchat
-git remote add upstream https://github.com/CK42BB/opencorpochat.git
+git remote add upstream https://github.com/CK42BB/open-chat.git
 
 # Later, pull in upstream improvements:
 git fetch upstream
@@ -41,12 +41,12 @@ Components only reference CSS variables, so for most rebrands changing the token
 
 ## 3. Your source link (AGPL §13)
 
-OpenCorpoChat is licensed **AGPL-3.0**. If you **modify** it and let people use it **over a network**, such as your employees or customers, you must offer those users the **source code of your modified version**.
+OpenChat is licensed **AGPL-3.0**. If you **modify** it and let people use it **over a network**, such as your employees or customers, you must offer those users the **source code of your modified version**.
 
 The app already supports this. Set:
 
 ```sh
-OCPC_SOURCE_URL=https://github.com/your-org/yourchat
+OCHAT_SOURCE_URL=https://github.com/your-org/yourchat
 ```
 
 The link appears in **About** (organization menu) and on the sign-in page. Make sure it points to the source of the version you actually run, including your changes. A public repository or tag is the easiest way.
@@ -60,11 +60,11 @@ The link appears in **About** (organization menu) and on the sign-in page. Make 
 | Rebrand it with your own name                                    | License your modifications under AGPL-3.0 too                              | Use the upstream name or marks in a way that implies endorsement |
 | Keep private changes that nobody else uses over a network        | Note significant changes (git history counts)                              |                                                                  |
 
-Running **unmodified** OpenCorpoChat needs nothing extra; the default `OCPC_SOURCE_URL` already points upstream.
+Running **unmodified** OpenChat needs nothing extra; the default `OCHAT_SOURCE_URL` already points upstream.
 
 ## 5. Trademarks and naming
 
-Choose your own product name, and don't suggest you are the upstream project or affiliated with it. "Based on OpenCorpoChat" is fine. Other vendors' trademarks may only be used to describe compatibility, for example "imports Slack-format exports", never in your product name, logo or marketing in a way that implies affiliation.
+Choose your own product name, and don't suggest you are the upstream project or affiliated with it. "Based on OpenChat" is fine. Other vendors' trademarks may only be used to describe compatibility, for example "imports Slack-format exports", never in your product name, logo or marketing in a way that implies affiliation.
 
 ## 6. Translations
 

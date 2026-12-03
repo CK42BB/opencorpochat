@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // GIFs on messages: resolving a picked GIF, the organization's GIF library, and the
 // client-facing URLs (signed, server-proxied provider media by default).
-import type { Gif, GifLibraryItem, GifRef } from '@ocpc/shared';
+import type { Gif, GifLibraryItem, GifRef } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import type { GifLibraryTable } from '../../db/schema.js';

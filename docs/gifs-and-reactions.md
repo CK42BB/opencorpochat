@@ -1,6 +1,6 @@
 # GIFs, reactions and emoji packs
 
-OpenCorpoChat lets people send GIFs and react with emoji, while admins keep control over what's allowed and where data goes.
+OpenChat lets people send GIFs and react with emoji, while admins keep control over what's allowed and where data goes.
 
 - **GIF search** through GIPHY or Tenor, using your organization's own API key. Searches and media go through your server by default, so the provider doesn't see who is searching or viewing.
 - **An organization GIF library** that works with no third party at all: members upload GIFs, tag them, and find them in the same picker.
@@ -26,8 +26,8 @@ GIF search is off until an admin sets it up in **Admin → GIFs**.
 You can set the key on the server instead, which keeps it out of the database and out of backups:
 
 ```bash
-OCPC_GIPHY_API_KEY=...   # or
-OCPC_TENOR_API_KEY=...
+OCHAT_GIPHY_API_KEY=...   # or
+OCHAT_TENOR_API_KEY=...
 ```
 
 A key in the environment takes precedence over one entered in the admin console. Either way, keys are never sent to browsers, never included in exports, and never written to the audit log (it records only that a key was set or removed).
@@ -113,4 +113,4 @@ The full reference is at `/api/v1/openapi.json` on your instance.
 
 ---
 
-"GIPHY" and "Tenor" are trademarks of their respective owners. They are named here only to describe compatibility; OpenCorpoChat is not affiliated with either. OpenCorpoChat ships no third-party emoji or GIF artwork: emoji are drawn by your device's emoji font, and GIFs come from the provider or your own library.
+"GIPHY" and "Tenor" are trademarks of their respective owners. They are named here only to describe compatibility; OpenChat is not affiliated with either. OpenChat ships no third-party emoji or GIF artwork: emoji are drawn by your device's emoji font, and GIFs come from the provider or your own library.

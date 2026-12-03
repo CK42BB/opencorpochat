@@ -5,7 +5,7 @@ import {
   ScheduleMessageInput,
   type Reminder,
   type ScheduledMessage,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { badRequest } from '../../lib/errors.js';
 import { ulid } from '../../lib/ids.js';

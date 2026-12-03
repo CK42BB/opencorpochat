@@ -7,7 +7,7 @@ import { displayName, toastError, useStore } from '../lib/store';
 import { localTimeIn } from '../lib/format';
 import { t } from '../lib/i18n';
 import { Avatar, Popover } from './ui';
-import type { MyChannel } from '@ocpc/shared';
+import type { MyChannel } from '@opensuite/chat-shared';
 
 export async function openDm(userIds: string[]) {
   const ch = await api.post<MyChannel>('/dms', { userIds });

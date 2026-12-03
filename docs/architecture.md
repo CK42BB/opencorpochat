@@ -1,6 +1,6 @@
 # Architecture overview
 
-This is the contributor's map of OpenCorpoChat. For the reasoning behind the major choices, see the [ADRs](adr/). For the product requirements, see the [PRD](PRD.md).
+This is the contributor's map of OpenChat. For the reasoning behind the major choices, see the [ADRs](adr/). For the product requirements, see the [PRD](PRD.md).
 
 ## The big picture
 
@@ -28,7 +28,7 @@ This is the contributor's map of OpenCorpoChat. For the reasoning behind the maj
 | Path              | Contents                                                                                                                                      |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/shared` | Zod schemas, realtime event types, permission constants, small pure utilities (mention parsing, ULID helpers). No Node- or browser-only APIs. |
-| `apps/server`     | Fastify server, WebSocket gateway, background jobs, `ocpc` CLI. Entry points: `src/index.ts` (server) and `src/cli.ts` (CLI).                 |
+| `apps/server`     | Fastify server, WebSocket gateway, background jobs, `ochat` CLI. Entry points: `src/index.ts` (server) and `src/cli.ts` (CLI).                |
 | `apps/web`        | React SPA. In development, Vite runs on :5173 and proxies `/api` to :8080. In production, the server serves `apps/web/dist`.                  |
 
 ## Server structure
@@ -36,7 +36,7 @@ This is the contributor's map of OpenCorpoChat. For the reasoning behind the maj
 ```
 apps/server/src/
 ├── index.ts            # boot: config → db/migrations → app → listen
-├── cli.ts              # ocpc command-line tool
+├── cli.ts              # ochat command-line tool
 ├── config.ts           # env parsing & validation (fails fast)
 ├── app.ts              # Fastify instance, plugins, module registration
 ├── db/                 # Kysely setup, dialect selection, migrations

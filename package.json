@@ -1,5 +1,5 @@
 {
-  "name": "opencorpochat",
+  "name": "open-chat",
   "private": true,
   "version": "0.1.0",
   "description": "Self-hosted, open-source team chat for small organizations",
@@ -10,8 +10,8 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm build:shared && pnpm --parallel --filter @ocpc/shared --filter @ocpc/server --filter @ocpc/web dev",
-    "build": "pnpm build:shared && pnpm --filter @ocpc/web build && pnpm --filter @ocpc/server build",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @opensuite/chat-shared --filter @opensuite/chat-server --filter @opensuite/chat-web dev",
+    "build": "pnpm build:shared && pnpm --filter @opensuite/chat-web build && pnpm --filter @opensuite/chat-server build",
     "start": "node apps/server/dist/index.js",
     "test": "pnpm build:shared && pnpm -r test",
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
@@ -19,8 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "licenses:check": "node scripts/check-licenses.mjs",
-    "build:shared": "pnpm --filter @ocpc/shared build",
-    "cli": "pnpm --filter @ocpc/server cli",
+    "build:shared": "pnpm --filter @opensuite/chat-shared build",
+    "cli": "pnpm --filter @opensuite/chat-server cli",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "screenshots": "node scripts/screenshots/capture.mjs",
     "marketing": "node scripts/marketing/render.mjs"

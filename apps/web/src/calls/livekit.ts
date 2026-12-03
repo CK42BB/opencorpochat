@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SFU calls through a self-hosted LiveKit server (Apache-2.0). The client library is
 // loaded on demand, only when the server is configured for LiveKit.
-import type { CallInfo } from '@ocpc/shared';
+import type { CallInfo } from '@opensuite/chat-shared';
 import { t } from '../lib/i18n';
 import { toast } from '../lib/store';
 import { setRemote, setSpeaking, useCallStore } from './callStore';

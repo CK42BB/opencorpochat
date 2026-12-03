@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Example LiveKit SFU configuration for large OpenCorpoChat meetings.
+# Example LiveKit SFU configuration for large OpenChat meetings.
 # API keys are passed via the LIVEKIT_KEYS environment variable (see docker-compose.full.yml)
-# and must match LIVEKIT_API_KEY / LIVEKIT_API_SECRET given to OpenCorpoChat.
+# and must match LIVEKIT_API_KEY / LIVEKIT_API_SECRET given to OpenChat.
 port: 7880
 log_level: info
 rtc:

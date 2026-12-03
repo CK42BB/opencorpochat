@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Service worker: offline app shell + Web Push notifications.
-const SHELL = 'ocpc-shell-v2';
+const SHELL = 'ochat-shell-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -53,13 +53,13 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'OpenCorpoChat', body: event.data ? event.data.text() : '' };
+    data = { title: 'OpenChat', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       // Skip the OS notification if a window is focused; the app shows its own.
       if (clients.some((c) => c.focused)) return;
-      return self.registration.showNotification(data.title || 'OpenCorpoChat', {
+      return self.registration.showNotification(data.title || 'OpenChat', {
         body: data.body || '',
         tag: data.tag,
         icon: '/icon-192.png',

@@ -24,7 +24,7 @@ export async function* exportRecords(
   yield {
     type: 'meta',
     data: {
-      format: 'ocpc-export',
+      format: 'ochat-export',
       version: 1,
       exportedAt: new Date().toISOString(),
       scope: opts.userId ? 'user' : 'org',

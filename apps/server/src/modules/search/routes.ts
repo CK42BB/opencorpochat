@@ -4,7 +4,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { parseSearchQuery } from '@ocpc/shared';
+import { parseSearchQuery } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import type { MessagesTable } from '../../db/schema.js';
 import { route } from '../../lib/route.js';

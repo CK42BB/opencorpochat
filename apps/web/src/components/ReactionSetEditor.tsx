@@ -3,7 +3,7 @@
 // remove or reorder.
 import { useState } from 'react';
 import { ChevronLeft, Plus, X } from 'lucide-react';
-import { REACTION_PRESETS, type ReactionPreset } from '@ocpc/shared';
+import { REACTION_PRESETS, type ReactionPreset } from '@opensuite/chat-shared';
 import { t } from '../lib/i18n';
 import { EmojiGlyph, EmojiPicker } from './EmojiPicker';
 

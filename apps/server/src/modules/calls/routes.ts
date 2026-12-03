@@ -5,7 +5,7 @@
 import { createHmac } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { CallInfo, IceServer } from '@ocpc/shared';
+import type { CallInfo, IceServer } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { badRequest, forbidden } from '../../lib/errors.js';
 import { signJwtHs256 } from '../../lib/crypto.js';
@@ -16,7 +16,7 @@ import { memberIds, requireMember } from '../channels/service.js';
 import { createMessage } from '../messages/service.js';
 import { activeCalls, callInChannel, callsOfConnection, deleteCall, setCall } from './state.js';
 import type { Conn } from '../../realtime/hub.js';
-import type { CallSignal } from '@ocpc/shared';
+import type { CallSignal } from '@opensuite/chat-shared';
 
 const MESH_LIMIT = 8;
 const SFU_LIMIT = 100;
@@ -228,7 +228,7 @@ export function callRoutes(app: FastifyInstance, ctx: Ctx) {
         livekit: ctx.config.livekit
           ? {
               url: ctx.config.livekit.url,
-              token: liveKitToken(ctx, `ocpc-${channel.id}`, user.id, user.display_name),
+              token: liveKitToken(ctx, `ochat-${channel.id}`, user.id, user.display_name),
             }
           : null,
       };

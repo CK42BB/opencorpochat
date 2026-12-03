@@ -92,7 +92,7 @@ export async function safeFetch(
           lookup: safeLookup,
           timeout: timeoutMs,
           headers: {
-            'user-agent': opts.userAgent ?? 'OpenCorpoChat-LinkPreview/1.0',
+            'user-agent': opts.userAgent ?? 'OpenChat-LinkPreview/1.0',
             accept: opts.accept ?? 'text/html,*/*;q=0.5',
           },
         },
@@ -151,7 +151,7 @@ export async function postJson(
 ) {
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'user-agent': 'OpenCorpoChat/1.0', ...headers },
+    headers: { 'content-type': 'application/json', 'user-agent': 'OpenChat/1.0', ...headers },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });

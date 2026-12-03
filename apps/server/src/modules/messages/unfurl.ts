@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Link previews from Open Graph / HTML meta tags, fetched server-side (no client IP leaks).
-import { extractUrls, type LinkPreview } from '@ocpc/shared';
+import { extractUrls, type LinkPreview } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { safeFetch } from '../../lib/safe-fetch.js';
 import { publishMessage } from './service.js';

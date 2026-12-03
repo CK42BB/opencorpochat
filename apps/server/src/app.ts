@@ -17,7 +17,7 @@ import { Hub } from './realtime/hub.js';
 import { gatewayRoutes } from './realtime/gateway.js';
 import { SettingsStore } from './modules/admin/settings.js';
 import { createStorage } from './modules/files/storage.js';
-import { resolveAuth } from './modules/auth/sessions.js';
+import { resolveAuth, sessionCookieOf, upgradeLegacyCookie } from './modules/auth/sessions.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { userRoutes } from './modules/users/routes.js';
 import { channelRoutes } from './modules/channels/routes.js';
@@ -167,12 +167,17 @@ export async function buildApp(
       // Authenticate every API request, and enforce the CSRF header for cookie sessions.
       api.addHook('onRequest', async (req, reply) => {
         const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-        const usesCookie = !req.headers.authorization && !!req.cookies?.ocpc_session;
+        const usesCookie = !req.headers.authorization && !!sessionCookieOf(req);
         const isHook = req.url.startsWith('/api/v1/hooks/');
-        if (unsafe && !isHook && usesCookie && req.headers['x-ocpc-csrf'] !== '1') {
-          return reply.code(403).send({ error: 'csrf', message: 'Missing X-OCPC-CSRF header' });
+        // X-OCPC-CSRF is the header's name from before the rename; clients may still send it.
+        const csrf = req.headers['x-suite-csrf'] ?? req.headers['x-ocpc-csrf'];
+        if (unsafe && !isHook && usesCookie && csrf !== '1') {
+          return reply.code(403).send({ error: 'csrf', message: 'Missing X-Suite-CSRF header' });
         }
-        if (!isHook) req.auth = await resolveAuth(ctx, req);
+        if (!isHook) {
+          req.auth = await resolveAuth(ctx, req);
+          if (req.auth?.sessionId) upgradeLegacyCookie(ctx, req, reply);
+        }
       });
       authRoutes(api, ctx);
       userRoutes(api, ctx);
@@ -225,7 +230,7 @@ export async function buildApp(
       reply
         .type('text/html')
         .send(
-          '<h1>OpenCorpoChat API is running</h1><p>The web client is not built. Run <code>pnpm build</code>, or use <code>pnpm dev</code> and open http://localhost:5173.</p>',
+          '<h1>OpenChat API is running</h1><p>The web client is not built. Run <code>pnpm build</code>, or use <code>pnpm dev</code> and open http://localhost:5173.</p>',
         ),
     );
   }

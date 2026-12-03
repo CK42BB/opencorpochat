@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the suggestion! OpenCorpoChat focuses on what teams under ~200 people need, with simple operations.
-        Check the [PRD](https://github.com/CK42BB/opencorpochat/blob/main/docs/PRD.md) to see if it's already planned.
+        Thanks for the suggestion! OpenChat focuses on what teams under ~200 people need, with simple operations.
+        Check the [PRD](https://github.com/CK42BB/open-chat/blob/main/docs/PRD.md) to see if it's already planned.
   - type: textarea
     id: problem
     attributes:

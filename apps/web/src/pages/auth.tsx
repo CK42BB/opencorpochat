@@ -2,7 +2,7 @@
 // Sign in, first-run setup, invite acceptance and password reset.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { USERNAME_RE } from '@ocpc/shared';
+import { USERNAME_RE } from '@opensuite/chat-shared';
 import { api, ApiError } from '../lib/api';
 import { useStore } from '../lib/store';
 import { t } from '../lib/i18n';
@@ -36,7 +36,7 @@ function AuthCard({
         <div className="footer-links">
           {t('Powered by')}{' '}
           <a href={info?.sourceUrl} target="_blank" rel="noopener noreferrer">
-            OpenCorpoChat
+            OpenChat
           </a>{' '}
           · {t('free software (AGPL-3.0)')}
         </div>
@@ -200,7 +200,7 @@ export function SetupPage({ onDone }: { onDone: () => void }) {
   };
   return (
     <AuthCard
-      title={t('Welcome to OpenCorpoChat')}
+      title={t('Welcome to OpenChat')}
       subtitle={t("Let's set up your organization. You'll be its owner.")}
     >
       <form onSubmit={submit}>

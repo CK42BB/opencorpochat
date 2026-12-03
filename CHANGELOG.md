@@ -7,15 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **OpenCorpoChat is now OpenChat.** The repository moved to `github.com/CK42BB/open-chat` (the old address redirects). New names: environment variables `OCHAT_*`, the `ochat` command, the `ghcr.io/ck42bb/ochat` image, the `ochat_session` cookie, the `X-Suite-CSRF` / `X-Suite-Signature` / `X-Suite-Timestamp` headers, the `ochat-export` format, `ochat_` API tokens and `ochat.db`. **Nothing breaks on upgrade:** every old name still works (old variables are read with a start-up warning; old cookies, headers, tokens and database files are accepted; webhooks are signed under both header names; images are published under both names). See [Upgrading from OpenCorpoChat](docs/admin-guide.md#upgrading-from-opencorpochat).
+
 ### Added
 
-- GIFs: search GIPHY or Tenor from the message box with your organization's API key, or use the organization's own GIF library (no third party needed). Searches and media go through the server by default, so providers don't see who is searching or viewing. Admins choose the provider, the highest content rating, and whether to proxy media in **Admin → GIFs**. API keys can be set with `OCPC_GIPHY_API_KEY` / `OCPC_TENOR_API_KEY` and are never sent to browsers, exported or logged. GIFs respect reduced motion and a new "Play GIFs automatically" preference. See `docs/gifs-and-reactions.md`.
+- GIFs: search GIPHY or Tenor from the message box with your organization's API key, or use the organization's own GIF library (no third party needed). Searches and media go through the server by default, so providers don't see who is searching or viewing. Admins choose the provider, the highest content rating, and whether to proxy media in **Admin → GIFs**. API keys can be set with `OCHAT_GIPHY_API_KEY` / `OCHAT_TENOR_API_KEY` and are never sent to browsers, exported or logged. GIFs respect reduced motion and a new "Play GIFs automatically" preference. See `docs/gifs-and-reactions.md`.
 - Quick-reaction sets: admins choose the organization's set from presets (Classic, Six classics, Expressive, Work) or build their own, including custom emoji; each person can choose a personal set.
 - Per-channel reaction rules: allow any emoji, only a chosen set, or turn reactions off. The server enforces them.
 - Emoji packs: import a ZIP of images as a named pack (file contents are checked, not just extensions), export packs as ZIP to move them between instances, and remove a pack at once. The emoji picker groups custom emoji by pack.
 
-- Guided migration from Slack-format exports and Microsoft Teams in **Admin → Migrate** and the new `ocpc import` command. Every import starts with a preview. Private channels and direct messages are opt-in and need a recorded confirmation. You can limit an import by channel and date range. Each import is checksummed and audited, can be downloaded as a report, re-run for cut-over, and undone. See `docs/migration.md`.
-- `ocpc collect-teams` collects Microsoft Teams channels, chats, inline images and (optionally) files through the Microsoft Graph API into a reviewable archive.
+- Guided migration from Slack-format exports and Microsoft Teams in **Admin → Migrate** and the new `ochat import` command. Every import starts with a preview. Private channels and direct messages are opt-in and need a recorded confirmation. You can limit an import by channel and date range. Each import is checksummed and audited, can be downloaded as a report, re-run for cut-over, and undone. See `docs/migration.md`.
+- `ochat collect-teams` collects Microsoft Teams channels, chats, inline images and (optionally) files through the Microsoft Graph API into a reviewable archive.
 - Imported people can claim their account and history with an email-bound invite or single sign-on.
 
 ### Fixed

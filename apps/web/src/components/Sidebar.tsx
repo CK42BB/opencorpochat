@@ -26,7 +26,7 @@ import {
   Keyboard,
   Info,
 } from 'lucide-react';
-import type { MyChannel } from '@ocpc/shared';
+import type { MyChannel } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, displayName, isDm, toastError, useStore } from '../lib/store';
 import { disconnect } from '../lib/realtime';
@@ -86,7 +86,7 @@ function ChannelItem({ c, title }: { c: MyChannel; title: string }) {
       className={({ isActive }) =>
         `sidebar-item ${isActive ? 'active' : ''} ${unread ? 'unread' : ''} ${c.membership.muted ? 'muted-ch' : ''}`
       }
-      onClick={() => window.dispatchEvent(new CustomEvent('ocpc:close-nav'))}
+      onClick={() => window.dispatchEvent(new CustomEvent('ochat:close-nav'))}
     >
       <span className="ch-icon">
         {isDm(c) ? (
@@ -126,7 +126,7 @@ function Section({
 }) {
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem(`ocpc.collapsed.${id}`) === '1';
+      return localStorage.getItem(`ochat.collapsed.${id}`) === '1';
     } catch {
       return false;
     }
@@ -134,7 +134,7 @@ function Section({
   const toggle = () => {
     setCollapsed(!collapsed);
     try {
-      localStorage.setItem(`ocpc.collapsed.${id}`, collapsed ? '0' : '1');
+      localStorage.setItem(`ochat.collapsed.${id}`, collapsed ? '0' : '1');
     } catch {
       /* ignore */
     }
@@ -390,7 +390,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
                 onClick: () => setModal('shortcuts'),
               },
               {
-                label: t('About OpenCorpoChat'),
+                label: t('About OpenChat'),
                 icon: <Info size={15} />,
                 onClick: () => setModal('about'),
               },
@@ -455,7 +455,7 @@ function AboutModal({ onClose }: { onClose: () => void }) {
       <div className="row" style={{ marginBottom: 12 }}>
         <Logo size={40} />
         <div>
-          <strong>OpenCorpoChat</strong> {info?.version}
+          <strong>OpenChat</strong> {info?.version}
           <div className="muted small">{t('Open-source team chat you can run yourself.')}</div>
         </div>
       </div>

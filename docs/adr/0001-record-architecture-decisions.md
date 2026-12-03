@@ -5,7 +5,7 @@
 
 ## Context
 
-OpenCorpoChat is meant to be forked and extended by many small organizations. Contributors join and leave over time, and forkers need to understand _why_ the code is the way it is. Without that, they may undo decisions without knowing what problems those decisions solved.
+OpenChat is meant to be forked and extended by many small organizations. Contributors join and leave over time, and forkers need to understand _why_ the code is the way it is. Without that, they may undo decisions without knowing what problems those decisions solved.
 
 ## Decision
 

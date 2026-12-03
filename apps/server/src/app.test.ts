@@ -57,7 +57,7 @@ describe('setup & auth', () => {
   });
 
   it('enforces the CSRF header for cookie sessions', async () => {
-    const r = await alice.req('POST', '/channels', { name: 'nocsrf' }, { 'x-ocpc-csrf': '' });
+    const r = await alice.req('POST', '/channels', { name: 'nocsrf' }, { 'x-suite-csrf': '' });
     expect(r.status).toBe(403);
   });
 
@@ -234,7 +234,7 @@ describe('search', () => {
 
 describe('files', () => {
   it('uploads, attaches and enforces access', async () => {
-    const boundary = '----ocpc';
+    const boundary = '----ochat';
     const payload = `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="notes.txt"\r\nContent-Type: text/plain\r\n\r\nhello file\r\n--${boundary}--\r\n`;
     const up = await alice.req('POST', '/files', payload, {
       'content-type': `multipart/form-data; boundary=${boundary}`,

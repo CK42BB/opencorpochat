@@ -2,7 +2,7 @@
 // GIF search, the organization's GIF library, and the media proxy.
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { GifLibraryInput, GifSearchQuery, type GifSearchResult } from '@ocpc/shared';
+import { GifLibraryInput, GifSearchQuery, type GifSearchResult } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { badRequest, forbidden, notFound } from '../../lib/errors.js';
 import { ulid } from '../../lib/ids.js';
@@ -105,7 +105,7 @@ export function gifRoutes(app: FastifyInstance, ctx: Ctx) {
               rejectTooLarge: true,
               timeoutMs: 15_000,
               accept: 'image/webp,image/gif,video/mp4,image/*;q=0.8',
-              userAgent: 'OpenCorpoChat/1.0',
+              userAgent: 'OpenChat/1.0',
             });
             // Redirects must stay on the provider's media hosts.
             if (!isProviderMediaUrl(res.url)) throw new Error('Unexpected redirect');

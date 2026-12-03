@@ -154,11 +154,11 @@ Your admin may have added custom commands. Type `/` to see them all.
 
 ## Install it as an app
 
-OpenCorpoChat is a Progressive Web App: it installs like a native app, gets its own window and icon, and can receive push notifications.
+OpenChat is a Progressive Web App: it installs like a native app, gets its own window and icon, and can receive push notifications.
 
 | Device                                              | How                                                                                                                 |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Chrome / Edge (Windows, macOS, Linux, ChromeOS)** | Click the install icon in the address bar, or ⋮ → **Install OpenCorpoChat**                                         |
+| **Chrome / Edge (Windows, macOS, Linux, ChromeOS)** | Click the install icon in the address bar, or ⋮ → **Install OpenChat**                                              |
 | **Android (Chrome)**                                | ⋮ → **Add to Home screen** / **Install app**                                                                        |
 | **iPhone / iPad (Safari, iOS 16.4+)**               | Share → **Add to Home Screen**. Open it from the home screen, then enable notifications in Settings → Notifications |
 | **Firefox (desktop)**                               | Keep it as a pinned tab. Notifications work while it's open                                                         |

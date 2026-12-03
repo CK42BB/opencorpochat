@@ -53,8 +53,8 @@ export function ThreadPanel({ rootId, onClose }: { rootId: string; onClose: () =
         .find((id) => messages[id]?.userId === meId && !messages[id]?.deleted);
       if (mine) useStore.setState({ editRequest: mine });
     };
-    window.addEventListener('ocpc:edit-last', onEditLast);
-    return () => window.removeEventListener('ocpc:edit-last', onEditLast);
+    window.addEventListener('ochat:edit-last', onEditLast);
+    return () => window.removeEventListener('ochat:edit-last', onEditLast);
   }, [replyIds, messages, meId, rootId]);
 
   const toggleFollow = async () => {

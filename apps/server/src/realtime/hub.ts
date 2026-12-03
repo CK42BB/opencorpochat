@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // In-memory connection registry and event fan-out. Single-node by design; a fork that
 // needs several nodes can replace `publish` with Redis or Postgres LISTEN/NOTIFY.
-import type { Presence, ServerEventMap, ServerEventType } from '@ocpc/shared';
+import type { Presence, ServerEventMap, ServerEventType } from '@opensuite/chat-shared';
 import type { WebSocket } from 'ws';
 
 export interface Conn {

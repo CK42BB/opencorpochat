@@ -16,7 +16,7 @@ import {
   type ServerInfo,
   type User,
   type UserGroup,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { api } from './api';
 
 export interface MessageList {
@@ -525,7 +525,7 @@ export function applyEvent(e: ServerEvent) {
         set((st) => ({
           unreadNotifications: st.unreadNotifications + (e.data.notification.read ? 0 : 1),
         }));
-      window.dispatchEvent(new CustomEvent('ocpc:notification', { detail: e.data.notification }));
+      window.dispatchEvent(new CustomEvent('ochat:notification', { detail: e.data.notification }));
       if (e.data.notification.kind === 'thread_reply')
         set((st) => ({ unreadThreads: st.unreadThreads + 1 }));
       break;
@@ -564,13 +564,13 @@ export function applyEvent(e: ServerEvent) {
             : st.ringing;
         return { calls, ringing };
       });
-      window.dispatchEvent(new CustomEvent('ocpc:call-updated', { detail: e.data }));
+      window.dispatchEvent(new CustomEvent('ochat:call-updated', { detail: e.data }));
       break;
     case 'call.ring':
       set({ ringing: e.data });
       break;
     case 'call.signal':
-      window.dispatchEvent(new CustomEvent('ocpc:call-signal', { detail: e.data }));
+      window.dispatchEvent(new CustomEvent('ochat:call-signal', { detail: e.data }));
       break;
     case 'session.revoked':
       window.location.href = '/login';

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { ApiScope } from '@ocpc/shared';
+import type { ApiScope } from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import { randomToken, sha256 } from '../../lib/crypto.js';
@@ -8,7 +8,9 @@ import { ulid } from '../../lib/ids.js';
 import type { AuthInfo } from '../../lib/route.js';
 import { DAY, isoIn, nowIso } from '../../lib/time.js';
 
-export const SESSION_COOKIE = 'ocpc_session';
+export const SESSION_COOKIE = 'ochat_session';
+/** Session cookie name before the rename from OpenCorpoChat. Still accepted, then replaced. */
+export const LEGACY_SESSION_COOKIE = 'ocpc_session';
 const SESSION_TTL = 30 * DAY;
 
 export async function createSession(
@@ -43,12 +45,34 @@ export async function createSession(
 }
 
 export function clearSessionCookie(ctx: Ctx, reply: FastifyReply) {
-  reply.clearCookie(SESSION_COOKIE, {
+  for (const name of [SESSION_COOKIE, LEGACY_SESSION_COOKIE])
+    reply.clearCookie(name, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: ctx.config.secureCookies,
+    });
+}
+
+/** The session token from the current cookie, or from the pre-rename one. */
+export const sessionCookieOf = (req: FastifyRequest) =>
+  req.cookies?.[SESSION_COOKIE] ?? req.cookies?.[LEGACY_SESSION_COOKIE];
+
+/**
+ * A browser signed in before the rename still sends `ocpc_session`. Once it authenticates,
+ * move the same token to the new cookie and expire the old one, so nobody is signed out.
+ */
+export function upgradeLegacyCookie(ctx: Ctx, req: FastifyRequest, reply: FastifyReply) {
+  const legacy = req.cookies?.[LEGACY_SESSION_COOKIE];
+  if (!legacy || req.cookies?.[SESSION_COOKIE]) return;
+  const opts = {
     path: '/',
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: 'lax' as const,
     secure: ctx.config.secureCookies,
-  });
+  };
+  reply.setCookie(SESSION_COOKIE, legacy, { ...opts, maxAge: SESSION_TTL / 1000 });
+  reply.clearCookie(LEGACY_SESSION_COOKIE, opts);
 }
 
 /** Resolve the caller from a session cookie or `Authorization: Bearer <token>`. */
@@ -85,7 +109,7 @@ export async function resolveAuth(ctx: Ctx, req: FastifyRequest): Promise<AuthIn
       scopes: json<ApiScope[]>(token_scopes, ['read']),
     };
   }
-  const cookie = req.cookies?.[SESSION_COOKIE];
+  const cookie = sessionCookieOf(req);
   if (!cookie) return null;
   return sessionAuth(ctx, cookie);
 }

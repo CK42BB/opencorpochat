@@ -97,7 +97,7 @@ interface TenorList {
 
 async function getJson<T>(cfg: ProviderConfig, url: string): Promise<T | undefined> {
   const res = await (cfg.fetch ?? fetch)(url, {
-    headers: { accept: 'application/json', 'user-agent': 'OpenCorpoChat/1.0' },
+    headers: { accept: 'application/json', 'user-agent': 'OpenChat/1.0' },
     signal: AbortSignal.timeout(8000),
   });
   if (res.status === 401 || res.status === 403)
@@ -185,7 +185,7 @@ function fromTenor(r: TenorResult | undefined): StoredGif | null {
 function tenorParams(cfg: ProviderConfig) {
   return new URLSearchParams({
     key: cfg.apiKey,
-    client_key: 'opencorpochat',
+    client_key: 'ochat',
     contentfilter: TENOR_FILTER[cfg.rating],
     media_filter: TENOR_MEDIA,
   });

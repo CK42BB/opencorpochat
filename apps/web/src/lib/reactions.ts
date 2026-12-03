@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react';
-import { DEFAULT_REACTION_POLICY, quickReactionsFor, type ReactionPolicy } from '@ocpc/shared';
+import {
+  DEFAULT_REACTION_POLICY,
+  quickReactionsFor,
+  type ReactionPolicy,
+} from '@opensuite/chat-shared';
 import { useStore } from './store';
 
 /** The channel's reaction rules (any emoji when the channel isn't loaded). */

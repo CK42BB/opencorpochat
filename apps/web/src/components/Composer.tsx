@@ -23,7 +23,7 @@ import {
   type FileInfo,
   type Message,
   type MyChannel,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { api, imageSize, uploadFile } from '../lib/api';
 import { addPending, displayName, removeMessage, toast, toastError, useStore } from '../lib/store';
 import { send as wsSend } from '../lib/realtime';
@@ -61,7 +61,7 @@ let commandsCache: Command[] | null = null;
 let pendingSeq = 0;
 
 const draftKey = (channelId: string, threadRootId: string | null) =>
-  `ocpc.draft.${channelId}.${threadRootId ?? ''}`;
+  `ochat.draft.${channelId}.${threadRootId ?? ''}`;
 function loadDraft(key: string) {
   try {
     return localStorage.getItem(key) ?? '';
@@ -142,8 +142,8 @@ export function Composer({
       const d = (e as CustomEvent).detail as { threadRootId: string | null } | undefined;
       if ((d?.threadRootId ?? null) === threadRootId) ref.current?.focus();
     };
-    window.addEventListener('ocpc:focus-composer', onFocus);
-    return () => window.removeEventListener('ocpc:focus-composer', onFocus);
+    window.addEventListener('ochat:focus-composer', onFocus);
+    return () => window.removeEventListener('ochat:focus-composer', onFocus);
   }, [threadRootId]);
 
   const canPost = useMemo(() => {
@@ -413,7 +413,7 @@ export function Composer({
         toastError(err);
         const onRetry = (e: Event) => {
           if ((e as CustomEvent).detail !== pendingId) return;
-          window.removeEventListener('ocpc:retry', onRetry);
+          window.removeEventListener('ochat:retry', onRetry);
           useStore.setState((s) => ({
             messages: {
               ...s.messages,
@@ -422,7 +422,7 @@ export function Composer({
           }));
           attempt();
         };
-        window.addEventListener('ocpc:retry', onRetry);
+        window.addEventListener('ochat:retry', onRetry);
       }
     };
     await attempt();
@@ -441,7 +441,7 @@ export function Composer({
         setText('');
         if (r.ephemeral) toast(r.ephemeral);
         if (r.clientAction === 'call')
-          window.dispatchEvent(new CustomEvent('ocpc:start-call', { detail: channel.id }));
+          window.dispatchEvent(new CustomEvent('ochat:start-call', { detail: channel.id }));
         if (r.clientAction === 'open_channel' && r.channelId) navigate(`/c/${r.channelId}`);
       } catch (err) {
         toastError(err);
@@ -497,7 +497,7 @@ export function Composer({
     if (e.key === 'ArrowUp' && !text) {
       e.preventDefault();
       window.dispatchEvent(
-        new CustomEvent('ocpc:edit-last', { detail: { channelId: channel.id, threadRootId } }),
+        new CustomEvent('ochat:edit-last', { detail: { channelId: channel.id, threadRootId } }),
       );
     }
   };

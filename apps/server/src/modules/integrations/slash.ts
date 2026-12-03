@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Slash commands: built-ins plus admin-registered commands backed by an HTTP endpoint.
 import type { FastifyInstance } from 'fastify';
-import { CreateSlashCommandInput, RunSlashCommandInput, type SlashCommand } from '@ocpc/shared';
+import {
+  CreateSlashCommandInput,
+  RunSlashCommandInput,
+  type SlashCommand,
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import type { SlashCommandsTable, UsersTable } from '../../db/schema.js';
 import { randomToken } from '../../lib/crypto.js';
@@ -164,7 +168,7 @@ async function runBuiltin(
     }
     case 'status': {
       const em = /^(:[a-z0-9_+-]+:|\p{Extended_Pictographic}\S*)?\s*(.*)$/u.exec(args);
-      const { replaceShortcodes } = await import('@ocpc/shared');
+      const { replaceShortcodes } = await import('@opensuite/chat-shared');
       await ctx.db
         .updateTable('users')
         .set({

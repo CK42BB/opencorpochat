@@ -12,7 +12,7 @@ import {
   Pin,
   Users,
 } from 'lucide-react';
-import type { Channel, MyChannel } from '@ocpc/shared';
+import type { Channel, MyChannel } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, displayName, isDm, toastError, useStore } from '../lib/store';
 import { t } from '../lib/i18n';
@@ -25,7 +25,7 @@ import { Avatar, EmptyState, Spinner } from '../components/ui';
 import { startCall } from '../calls/controller';
 
 function useNavToggle() {
-  return () => window.dispatchEvent(new CustomEvent('ocpc:toggle-nav'));
+  return () => window.dispatchEvent(new CustomEvent('ochat:toggle-nav'));
 }
 
 export function ChannelView() {
@@ -45,7 +45,7 @@ export function ChannelView() {
   useEffect(() => {
     useStore.setState({ activeChannelId: channelId ?? null });
     try {
-      if (channelId) localStorage.setItem('ocpc.lastChannel', channelId);
+      if (channelId) localStorage.setItem('ochat.lastChannel', channelId);
     } catch {
       /* ignore */
     }

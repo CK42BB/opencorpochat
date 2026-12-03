@@ -2,7 +2,7 @@
 // Custom sidebar sections, scheduled messages and reminders.
 import { useEffect, useState } from 'react';
 import { AlarmClock, Clock, Pencil, Plus, Trash2 } from 'lucide-react';
-import type { Reminder, ScheduledMessage } from '@ocpc/shared';
+import type { Reminder, ScheduledMessage } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, isDm, toastError, useStore } from '../lib/store';
 import { formatDateTime } from '../lib/format';

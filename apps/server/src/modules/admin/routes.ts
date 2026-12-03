@@ -10,7 +10,7 @@ import {
   type AuditEntry,
   type Invite,
   type Role,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import type { InvitesTable } from '../../db/schema.js';
@@ -29,7 +29,7 @@ import {
 } from '../users/service.js';
 import { audit } from './audit.js';
 import { exportStream } from './export.js';
-import { canInvite } from '@ocpc/shared';
+import { canInvite } from '@opensuite/chat-shared';
 
 function toInvite(i: InvitesTable, code?: string): Invite {
   return {
@@ -130,7 +130,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
           ctx,
           user.email,
           `[${ctx.settings.get().name}] Test email`,
-          'Email delivery from OpenCorpoChat is working.',
+          'Email delivery from OpenChat is working.',
         );
       } catch (err) {
         throw badRequest(`Email failed: ${(err as Error).message}`);
@@ -491,7 +491,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
             ctx,
             body.email,
             `You're invited to ${ctx.settings.get().name}`,
-            `${user.display_name} invited you to join ${ctx.settings.get().name} on OpenCorpoChat.\n\nAccept the invite: ${link}\n`,
+            `${user.display_name} invited you to join ${ctx.settings.get().name} on OpenChat.\n\nAccept the invite: ${link}\n`,
           );
           emailed = true;
         } catch (err) {
@@ -638,7 +638,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Ctx) {
       reply.header('Content-Type', 'application/x-ndjson');
       reply.header(
         'Content-Disposition',
-        `attachment; filename="ocpc-export-${new Date().toISOString().slice(0, 10)}.ndjson"`,
+        `attachment; filename="ochat-export-${new Date().toISOString().slice(0, 10)}.ndjson"`,
       );
       return reply.send(exportStream(ctx));
     },

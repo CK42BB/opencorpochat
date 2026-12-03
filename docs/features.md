@@ -1,6 +1,6 @@
 # Features
 
-OpenCorpoChat is team chat for organizations of up to about 200 people. It runs as a single process that you host yourself. Everything below is included: there is no paid tier and no "enterprise edition".
+OpenChat is team chat for organizations of up to about 200 people. It runs as a single process that you host yourself. Everything below is included: there is no paid tier and no "enterprise edition".
 
 This page covers the five features teams rely on most, then lists every feature with its status, and ends with what we deliberately don't build.
 
@@ -12,7 +12,7 @@ This page covers the five features teams rely on most, then lists every feature 
 - [Full feature matrix](#full-feature-matrix)
 - [What we deliberately don't do](#what-we-deliberately-dont-do)
 
-> The screenshots show the built-in demo company. Run `ocpc seed-demo` on an empty instance to explore it yourself; see [Getting started](getting-started.md#a-try-it-locally-in-60-seconds).
+> The screenshots show the built-in demo company. Run `ochat seed-demo` on an empty instance to explore it yourself; see [Getting started](getting-started.md#a-try-it-locally-in-60-seconds).
 
 ---
 
@@ -70,7 +70,7 @@ This page covers the five features teams rely on most, then lists every feature 
 - **Built-in STUN server** on UDP 3478 (`apps/server/src/realtime/stun.ts`). Calls work across most home and office networks without any third-party service.
 - **TURN** for strict networks. The server issues short-lived credentials using the standard TURN REST scheme, so coturn works out of the box. See [admin guide §11](admin-guide.md#11-calls-stun-turn-and-livekit).
 - **LiveKit mode** (`apps/web/src/calls/livekit.ts`) loads only when `LIVEKIT_URL` is configured.
-- **Troubleshooting:** run `ocpcCallDebug()` in the browser console during a call to see each peer's ICE state and candidates.
+- **Troubleshooting:** run `ochatCallDebug()` in the browser console during a call to see each peer's ICE state and candidates.
 
 ---
 

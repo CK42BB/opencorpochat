@@ -33,7 +33,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
   const href = useMemo(
     () =>
       URL.createObjectURL(
-        new Blob([`${t('OpenCorpoChat recovery codes')}\n\n${text}\n`], { type: 'text/plain' }),
+        new Blob([`${t('OpenChat recovery codes')}\n\n${text}\n`], { type: 'text/plain' }),
       ),
     [text],
   );

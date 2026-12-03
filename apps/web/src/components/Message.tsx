@@ -33,7 +33,7 @@ import {
   isReactionAllowed,
   type FileInfo,
   type Message as Msg,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { formatBytes, formatDateTime, formatTime } from '../lib/format';
@@ -476,7 +476,7 @@ function MessageImpl({ message: m, continued, context, highlight, onOpenThread }
             {t('Failed to send.')}{' '}
             <button
               className="btn btn-sm btn-ghost"
-              onClick={() => window.dispatchEvent(new CustomEvent('ocpc:retry', { detail: m.id }))}
+              onClick={() => window.dispatchEvent(new CustomEvent('ochat:retry', { detail: m.id }))}
             >
               {t('Retry')}
             </button>

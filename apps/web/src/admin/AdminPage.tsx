@@ -54,7 +54,7 @@ export function AdminPage() {
       <header className="page-header">
         <button
           className="icon-btn mobile-only"
-          onClick={() => window.dispatchEvent(new CustomEvent('ocpc:toggle-nav'))}
+          onClick={() => window.dispatchEvent(new CustomEvent('ochat:toggle-nav'))}
           aria-label={t('Open navigation')}
         >
           <MenuIcon size={18} />

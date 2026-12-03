@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Common interface implemented by the peer-to-peer mesh and the LiveKit SFU transports.
-import type { CallInfo, CallSignal } from '@ocpc/shared';
+import type { CallInfo, CallSignal } from '@opensuite/chat-shared';
 
 export type DeviceKind = 'audioinput' | 'videoinput' | 'audiooutput';
 

@@ -14,7 +14,7 @@ import {
   UpdateMembershipInput,
   type Actor,
   type Channel,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { route } from '../../lib/route.js';

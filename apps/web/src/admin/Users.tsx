@@ -11,7 +11,7 @@ import {
   UserCheck,
   UserX,
 } from 'lucide-react';
-import type { Presence, Role, User } from '@ocpc/shared';
+import type { Presence, Role, User } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { formatRelative } from '../lib/format';

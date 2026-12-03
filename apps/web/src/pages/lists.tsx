@@ -13,7 +13,13 @@ import {
   Search as SearchIcon,
   Users,
 } from 'lucide-react';
-import type { Channel, Message as Msg, MyChannel, Notification, User } from '@ocpc/shared';
+import type {
+  Channel,
+  Message as Msg,
+  MyChannel,
+  Notification,
+  User,
+} from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { channelTitle, displayName, isDm, toastError, useStore } from '../lib/store';
 import { formatRelative } from '../lib/format';
@@ -29,7 +35,7 @@ function PageHeader({ title, children }: { title: string; children?: React.React
     <header className="page-header">
       <button
         className="icon-btn mobile-only"
-        onClick={() => window.dispatchEvent(new CustomEvent('ocpc:toggle-nav'))}
+        onClick={() => window.dispatchEvent(new CustomEvent('ochat:toggle-nav'))}
         aria-label={t('Open navigation')}
       >
         <MenuIcon size={18} />

@@ -11,7 +11,7 @@ import {
   VERSION,
   type ServerInfo,
   type Session,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import type { Ctx } from '../../context.js';
 import { json } from '../../db/index.js';
 import {
@@ -464,7 +464,7 @@ export function authRoutes(app: FastifyInstance, ctx: Ctx) {
           expires_at: isoIn(10 * 60_000),
         })
         .execute();
-      reply.setCookie('ocpc_oidc', state.state, {
+      reply.setCookie('ochat_oidc', state.state, {
         path: '/api/v1/auth/oidc',
         httpOnly: true,
         sameSite: 'lax',
@@ -490,7 +490,7 @@ export function authRoutes(app: FastifyInstance, ctx: Ctx) {
       const fail = (msg: string) => reply.redirect(`/login?error=${encodeURIComponent(msg)}`);
       if (!ctx.config.oidc) throw notFound('SSO');
       if (query.error) return fail(`Sign-in was cancelled (${query.error})`);
-      if (!query.code || !query.state || req.cookies.ocpc_oidc !== query.state)
+      if (!query.code || !query.state || req.cookies.ochat_oidc !== query.state)
         return fail('Sign-in session expired. Please try again.');
       const kv = await ctx.db
         .selectFrom('kv')

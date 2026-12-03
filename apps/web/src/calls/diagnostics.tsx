@@ -3,7 +3,7 @@
 // Referenced from the admin guide's troubleshooting section.
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import type { IceServer } from '@ocpc/shared';
+import type { IceServer } from '@opensuite/chat-shared';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import { Modal, Spinner } from '../components/ui';

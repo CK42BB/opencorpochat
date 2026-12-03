@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/marketing/hero.png" alt="OpenCorpoChat — team chat you own" width="100%">
+  <img src="docs/images/marketing/hero.png" alt="OpenChat — team chat you own" width="100%">
 </p>
 
-<h1 align="center">OpenCorpoChat</h1>
+<h1 align="center">OpenChat</h1>
 
 <p align="center">
   <strong>Self-hosted, open-source team chat for organizations of up to ~200 people.</strong><br>
@@ -11,14 +11,16 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
-  <a href="https://github.com/CK42BB/opencorpochat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CK42BB/opencorpochat/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/CK42BB/open-chat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CK42BB/open-chat/actions/workflows/ci.yml/badge.svg"></a>
 </p>
+
+> **OpenCorpoChat is now OpenChat.** Existing installs keep working as they are; see [upgrading from OpenCorpoChat](docs/admin-guide.md#upgrading-from-opencorpochat).
 
 ---
 
 ## Why
 
-Small organizations shouldn't pay a per-seat tax, every month, forever, to talk to each other. OpenCorpoChat gives you everything a team needs day to day:
+Small organizations shouldn't pay a per-seat tax, every month, forever, to talk to each other. OpenChat gives you everything a team needs day to day:
 
 - No paid tier.
 - No feature flags held back for an "enterprise" plan.
@@ -59,9 +61,9 @@ See the full **[feature tour](docs/features.md)**.
 ## Try the demo in 60 seconds
 
 ```sh
-docker run -d --name ocpc -p 8080:8080 -v ocpc-data:/data \
-  -e OCPC_PUBLIC_URL=http://localhost:8080 ghcr.io/ck42bb/opencorpochat:latest
-docker exec -it ocpc ocpc seed-demo   # prints the demo login
+docker run -d --name ochat -p 8080:8080 -v ochat-data:/data \
+  -e OCHAT_PUBLIC_URL=http://localhost:8080 ghcr.io/ck42bb/ochat:latest
+docker exec -it ochat ochat seed-demo   # prints the demo login
 ```
 
 Open http://localhost:8080 and sign in as `demo@brightfield.example`.
@@ -71,9 +73,9 @@ Open http://localhost:8080 and sign in as `demo@brightfield.example`.
 ### Docker (recommended)
 
 ```sh
-docker run -d --name ocpc -p 8080:8080 -v ocpc-data:/data \
-  -e OCPC_PUBLIC_URL=http://localhost:8080 \
-  ghcr.io/ck42bb/opencorpochat:latest
+docker run -d --name ochat -p 8080:8080 -v ochat-data:/data \
+  -e OCHAT_PUBLIC_URL=http://localhost:8080 \
+  ghcr.io/ck42bb/ochat:latest
 ```
 
 Open http://localhost:8080. The setup wizard creates your organization and owner account.
@@ -87,7 +89,7 @@ Requires Node.js ≥ 22.12 and pnpm 10.
 ```sh
 pnpm install
 pnpm build
-OCPC_PUBLIC_URL=http://localhost:8080 pnpm start
+OCHAT_PUBLIC_URL=http://localhost:8080 pnpm start
 ```
 
 **[Getting started](docs/getting-started.md)** walks through every install path, including production with automatic HTTPS on a small VPS. The **[Admin guide](docs/admin-guide.md)** covers HTTPS, SSO, email, calls (STUN/TURN/LiveKit), backups, upgrades and every configuration option.
@@ -105,7 +107,7 @@ pnpm build && pnpm e2e   # end-to-end tests in real browsers (Playwright)
 See the **[development guide](docs/development.md)** for a codebase tour and a step-by-step feature recipe, and **[forking & rebranding](docs/forking.md)** to make it your own.
 
 ```
-apps/server     Fastify API, WebSocket gateway, jobs, `ocpc` CLI   (src/modules/<feature>/)
+apps/server     Fastify API, WebSocket gateway, jobs, `ochat` CLI   (src/modules/<feature>/)
 apps/web        React PWA                                           (src/{components,pages,settings,admin,calls})
 packages/shared Zod schemas, types, realtime events, permissions — shared by both
 deploy/         Dockerfile, Compose, Caddy/nginx/coturn/LiveKit/systemd examples
@@ -137,6 +139,6 @@ To report a vulnerability, follow [SECURITY.md](SECURITY.md). Please don't open 
 
 ## License & trademarks
 
-OpenCorpoChat is free software, licensed under the **[GNU Affero General Public License v3.0](LICENSE)**. If you run a modified version for others over a network, you must offer them its source code. Set `OCPC_SOURCE_URL` to point to your fork; the link is shown in the app's About dialog.
+OpenChat is free software, licensed under the **[GNU Affero General Public License v3.0](LICENSE)**. If you run a modified version for others over a network, you must offer them its source code. Set `OCHAT_SOURCE_URL` to point to your fork; the link is shown in the app's About dialog.
 
-OpenCorpoChat is an independent project. It is not affiliated with or endorsed by any other chat vendor. Product names such as Slack® and Microsoft Teams® are trademarks of their respective owners. They are mentioned only to describe compatibility, such as importing a Slack-format export or migrating from Microsoft Teams. See [NOTICE](NOTICE).
+OpenChat is an independent project. It is not affiliated with or endorsed by any other chat vendor. Product names such as Slack® and Microsoft Teams® are trademarks of their respective owners. They are mentioned only to describe compatibility, such as importing a Slack-format export or migrating from Microsoft Teams. See [NOTICE](NOTICE).

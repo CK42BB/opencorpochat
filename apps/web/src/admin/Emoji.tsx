@@ -7,7 +7,7 @@ import {
   EMOJI_NAME_RE,
   type CustomEmoji,
   type OrgSettings,
-} from '@ocpc/shared';
+} from '@opensuite/chat-shared';
 import { api, uploadFile } from '../lib/api';
 import { displayName, toast, toastError, useStore } from '../lib/store';
 import { t } from '../lib/i18n';

@@ -1,10 +1,10 @@
 # Governance
 
-OpenCorpoChat is a community project. It exists to give small organizations team chat they truly own, and its governance is meant to keep it that way: open, vendor-neutral, and sustainable.
+OpenChat is a community project. It exists to give small organizations team chat they truly own, and its governance is meant to keep it that way: open, vendor-neutral, and sustainable.
 
 ## Roles
 
-**Users** run OpenCorpoChat. You help the project by filing bugs, answering questions, and sharing what works.
+**Users** run OpenChat. You help the project by filing bugs, answering questions, and sharing what works.
 
 **Contributors** are anyone who has had a contribution merged (code, docs, translations, design, triage). Every contributor signs off their commits under the [Developer Certificate of Origin](CONTRIBUTING.md#developer-certificate-of-origin-dco).
 
