@@ -22,18 +22,18 @@
     "@fastify/multipart": "^10.1.9",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^10.1.12",
-    "@fastify/websocket": "^11.3.7",
+    "@fastify/websocket": "^11.3.8",
     "@opensuite/chat-shared": "workspace:*",
     "better-sqlite3": "^13.2.0",
     "fastify": "^5.12.8",
     "kysely": "^0.29.9",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@aws-sdk/client-s3": "^3.1176.0"
+    "@aws-sdk/client-s3": "^3.1182.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
